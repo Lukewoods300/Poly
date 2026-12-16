@@ -619,7 +619,7 @@ def discover_and_normalize() -> dict:
     warnings: list[str] = []
     metadata: list[dict] = []
     events: dict[str, dict] = {}
-    ok_streams = 0
+    ok_buckets = 0
 
     with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
         tasks = {ex.submit(_sports_metadata): ("metadata", None)}
@@ -640,10 +640,14 @@ def discover_and_normalize() -> dict:
             if kind == "metadata":
                 metadata = data
             else:
-                ok_streams += 1
+                if kind == "bucket":
+                    ok_buckets += 1
                 for ev in data:
                     events[str(ev.get("id"))] = ev
-    if ok_streams == 0:
+    if ok_buckets == 0:
+        # The live stream alone is not coverage: live markets are excluded
+        # by default, so succeeding only there would return a silent empty
+        # slate with HTTP 200. Fail loudly instead.
         raise RuntimeError("Event discovery is unavailable. Try Force Refresh.")
 
     norm = normalize_events(list(events.values()), metadata)
