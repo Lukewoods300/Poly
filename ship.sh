@@ -1,22 +1,17 @@
 #!/bin/zsh
 set -euo pipefail
-cd "$HOME/Projects/Poly"
+cd "${0:A:h}"
 
 echo "== Sync =="
-git pull --rebase
-
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "STOP: uncommitted changes. Commit or stash first:"
   git status --short
   exit 1
 fi
+git pull --rebase
 
 echo "== Tests =="
-if [[ -d tests ]]; then
-  ./venv/bin/python -m unittest discover -s tests -q
-else
-  echo "No tests/ directory yet — skipping (Claude review item #1)"
-fi
+./venv/bin/python -m unittest discover -s tests -q
 
 echo "== Build + install =="
 ./build_mac_app.sh --install

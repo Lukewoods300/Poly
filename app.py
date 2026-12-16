@@ -38,7 +38,7 @@ admission gate, so `league_hidden` reports only markets that passed every other 
 selects what the price gate tests (the score always uses the ask).
 
 Time model: "today" = now until 04:00 local (late West Coast starts count as
-today). Other windows: 3h, 24h. No time-decay in the score.
+today). Other windows: 3h, 6h, 24h. No time-decay in the score.
 Set APP_TZ (e.g. America/Los_Angeles) to pin the timezone; otherwise the
 system local timezone is used.
 """
@@ -282,11 +282,13 @@ def resolve_window(now: datetime, window: str | None, window_hours: float | None
     w = (window or "today").strip().lower()
     if w == "3h":
         return now + timedelta(hours=3), "3h"
+    if w == "6h":
+        return now + timedelta(hours=6), "6h"
     if w == "24h":
         return now + timedelta(hours=24), "24h"
     if w in ("today", ""):
         return min(sports_day_end(now), now + timedelta(hours=MAX_WINDOW_HOURS)), "today"
-    raise ValueError("window must be one of: today, 3h, 24h")
+    raise ValueError("window must be one of: today, 3h, 6h, 24h")
 
 
 # ---------------------------------------------------------------------------
@@ -838,6 +840,8 @@ def select_slate(scored: list[dict], limit: int = SLATE_SIZE, per_game: int = 2,
             per_g[c["game_id"]] += 1
             per_c[c["cls"]] += 1
             per_s[c["sport"]] += 1
+    # The relaxed pass appends rows the strict caps skipped, so restore score order.
+    slate.sort(key=lambda c: (-c["score"], -c["liquidity"], c["start_dt"]))
     rest = [c for c in best if id(c) not in taken]
     return slate, rest
 
@@ -1038,7 +1042,7 @@ def api_games():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5055))
     print(f"Starting Polymarket Sports Odds Finder V3.2 on http://127.0.0.1:{port}")
-    print("  Ranked view:  GET /api/games            (window=today|3h|24h)")
+    print("  Ranked view:  GET /api/games            (window=today|3h|6h|24h)")
     print("  + Live:       GET /api/games?live=1")
     print("  Props only:   GET /api/games?classes=prop")
     print("  Leagues:      GET /api/games?league=NBA&league=MLB   (exact labels; see league_pool)")

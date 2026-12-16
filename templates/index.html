@@ -315,6 +315,7 @@
       <div class="segmented" id="windowSeg" title="Start-time window. Today ends at 04:00 local.">
         <button class="seg-btn active" data-win="today" onclick="setWindow('today')">Rest of today</button>
         <button class="seg-btn" data-win="3h" onclick="setWindow('3h')">Next 3h</button>
+        <button class="seg-btn" data-win="6h" onclick="setWindow('6h')">Next 6h</button>
         <button class="seg-btn" data-win="24h" onclick="setWindow('24h')">Next 24h</button>
       </div>
 
@@ -536,7 +537,7 @@ function loadSavedPreferences() {
   if (pb === "ask" || pb === "mid") el("priceBasisSelect").value = pb;
   try { const l = JSON.parse(store.get("leagues") || "[]"); if (Array.isArray(l)) leagueSel = new Set(l.map(String)); } catch (e) {}
   const w = store.get("window");
-  if (w === "today" || w === "3h" || w === "24h") windowMode = w;
+  if (w === "today" || w === "3h" || w === "6h" || w === "24h") windowMode = w;
   if (store.get("live") === "1") el("liveToggle").checked = true;
   const fmt = store.get("oddsFormat");
   if (fmt) setOddsFormat(fmt);
@@ -697,7 +698,6 @@ async function fetchGames(force = false) {
     selectedGameIds.clear();
     (data.llm_games || []).forEach(g => { if (g.id) selectedGameIds.add(g.id); });
 
-    classFilter = new Set(["winner", "line", "total", "prop"]);
     sortKey = null;
     updateSortIndicators();
     renderChips();
@@ -706,7 +706,8 @@ async function fetchGames(force = false) {
 
     const live = allGames.filter(g => g.live).length;
     const cc = data.class_counts || {};
-    status.textContent = `${allGames.length} ranked (${data.admitted_before_dedupe} admitted) · ` +
+    const failed = ((data.coverage || {}).warnings || []).length;
+    status.textContent = (failed ? `INCOMPLETE DATA (${failed} source(s) failed) · ` : "") + `${allGames.length} ranked (${data.admitted_before_dedupe} admitted) · ` +
       `${cc.winner || 0} winner · ${(cc.line || 0) + (cc.total || 0)} line/total · ${cc.prop || 0} prop · ` +
       `${selectedGameIds.size} in slate · ${live} live` +
       (leagueSel.size ? ` · ${Object.values(leagueHidden).reduce((a, n) => a + n, 0)} hidden by league filter` : "");
