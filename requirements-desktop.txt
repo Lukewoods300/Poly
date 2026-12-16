@@ -1,0 +1,4 @@
+-r requirements.txt
+pyobjc-core<12
+pywebview==3.4
+pyinstaller

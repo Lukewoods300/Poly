@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Polymarket Sports Odds Finder V3.2</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --panel: #131720;
+    --surface-inset: #0e1118;
+    --border: #252c3b;
+    --border-light: #364055;
+    --text: #f3f5f8;
+    --muted: #8c96a8;
+    --accent: #ff5a00;
+    --accent-hover: #ff7324;
+    --accent-red: #ef233c;
+    --accent-soft: rgba(255, 90, 0, 0.14);
+    --good: #10b981;
+    --live: #ef233c;
+    --live-bg: rgba(239, 35, 60, 0.10);
+    --under: #f59e0b;
+    --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(255, 90, 0, 0.14), transparent 42%),
+      radial-gradient(circle at 88% 4%, rgba(239, 35, 60, 0.11), transparent 36%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    color: var(--text);
+    padding: 24px 28px 60px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; }
+
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px; padding: 18px 22px;
+    background: linear-gradient(180deg, #181d28 0%, #12161f 100%);
+    border: 1px solid var(--border); border-top: 4px solid var(--accent);
+    border-radius: 14px; box-shadow: var(--card-shadow);
+    flex-wrap: wrap; gap: 16px; position: relative; overflow: hidden;
+  }
+  .header::after {
+    content: ""; position: absolute; top: 0; right: 0; width: 160px; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-red));
+  }
+  .title-area h1 {
+    font-size: 22px; font-weight: 800; margin: 0 0 4px;
+    display: flex; align-items: center; gap: 10px; letter-spacing: -0.02em;
+  }
+  .v2-badge {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-red) 100%);
+    color: #fff; font-size: 11px; font-weight: 800; padding: 3px 9px;
+    border-radius: 999px; letter-spacing: 0.06em;
+  }
+  .sub { color: var(--muted); font-size: 13px; max-width: 860px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  button {
+    background: linear-gradient(180deg, #ff6c1a 0%, var(--accent) 100%);
+    color: #fff; border: 1px solid #e04f00; padding: 9px 16px; border-radius: 9px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.01em; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 2px 6px rgba(255, 90, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: all 0.15s ease;
+  }
+  button:hover { background: linear-gradient(180deg, #ff7a33 0%, var(--accent-hover) 100%); }
+  button:active { transform: translateY(1px) scale(0.99); }
+  button:disabled { background: #1f2533; border-color: #2a3242; color: #5d677a; box-shadow: none; cursor: not-allowed; }
+  button.secondary {
+    background: linear-gradient(180deg, #1d2331 0%, #141923 100%);
+    border: 1px solid var(--border); color: var(--text);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  button.secondary:hover { background: linear-gradient(180deg, #242b3c 0%, #191f2c 100%); border-color: var(--border-light); }
+  button.active {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover);
+    box-shadow: 0 0 12px rgba(255, 90, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  button.small { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+
+  .control-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+    gap: 14px; align-items: center; justify-content: space-between; box-shadow: var(--card-shadow);
+  }
+  .main-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+    color: var(--muted); user-select: none; cursor: pointer;
+  }
+  .toggle:hover { color: var(--text); }
+  .toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  select, input[type="text"], input[type="number"] {
+    background: var(--surface-inset); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 500; outline: none;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
+  }
+  select:focus, input:focus { background: #141924; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.22); }
+
+  .segmented {
+    display: inline-flex; background: var(--surface-inset); border: 1px solid var(--border);
+    border-radius: 9px; padding: 3px;
+  }
+  .seg-btn, .odds-btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 5px 12px; font-size: 12px; border-radius: 6px; font-weight: 600; box-shadow: none;
+  }
+  .seg-btn:hover, .odds-btn:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); box-shadow: none; }
+  .seg-btn.active, .odds-btn.active {
+    background: linear-gradient(180deg, #212838 0%, #171c28 100%);
+    border-color: var(--border-light); color: var(--accent-hover); font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .sub-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; width: 100%;
+    padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .search-box { flex: 1; min-width: 220px; position: relative; }
+  .search-box input { width: 100%; padding-left: 30px; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
+  .chip-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px; }
+  .chip {
+    background: var(--surface-inset); border: 1px solid var(--border); color: var(--muted);
+    padding: 3px 10px; font-size: 12px; font-weight: 600; border-radius: 999px; box-shadow: none;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-light); background: var(--surface-inset); }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+  .chip .n { opacity: 0.7; margin-left: 4px; font-weight: 500; }
+  .preset-pill {
+    display: none; align-items: center; gap: 8px; font-size: 12px; font-weight: 700;
+    color: var(--accent-hover); background: var(--accent-soft); border: 1px solid var(--accent);
+    border-radius: 999px; padding: 3px 4px 3px 12px;
+  }
+  .preset-pill button { padding: 1px 8px; font-size: 12px; border-radius: 999px; }
+
+  .tunables-drawer {
+    display: none; background: var(--panel); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent); border-radius: 14px; padding: 18px 20px;
+    margin-bottom: 20px; box-shadow: var(--card-shadow);
+  }
+  .tunables-drawer.open { display: block; }
+  .drawer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .drawer-field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .drawer-field input { width: 100%; }
+  .drawer-field .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .drawer-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+  .presets-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .presets-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px; }
+
+  .status-area { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .cache-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(255, 90, 0, 0.25);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  details.diag {
+    width: 100%; font-size: 12px; color: var(--muted);
+    background: var(--surface-inset); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+  }
+  details.diag summary { cursor: pointer; font-weight: 700; color: var(--text); }
+  details.diag table { box-shadow: none; border: none; background: transparent; font-size: 12px; width: auto; margin-top: 8px; }
+  details.diag th, details.diag td { padding: 3px 14px 3px 0; border: none; background: transparent; position: static; }
+  .warn { color: var(--under); }
+
+  .selection-bar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  .selection-actions { display: flex; gap: 8px; align-items: center; }
+
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    box-shadow: var(--card-shadow); font-variant-numeric: tabular-nums;
+  }
+  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid #1e2432; vertical-align: middle; }
+  th {
+    background: linear-gradient(180deg, #181d28 0%, #12161f 100%); color: var(--muted);
+    font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    user-select: none; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--border);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255, 255, 255, 0.025); }
+  tr.live-row td { background: var(--live-bg); }
+  tr.slate-row td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  tr.slate-divider td {
+    background: repeating-linear-gradient(-45deg, #141923, #141923 8px, #10141c 8px, #10141c 16px);
+    color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 14px;
+  }
+  td.num { text-align: right; white-space: nowrap; }
+  th.num { text-align: right; }
+  .rank { color: var(--muted); font-weight: 700; text-align: center; }
+  .prob-pill { color: var(--good); font-weight: 800; white-space: nowrap; }
+  .odds-text { color: var(--muted); font-size: 12px; margin-left: 4px; white-space: nowrap; }
+  .sel-under { color: var(--under); font-weight: 700; }
+  .sel-over { color: var(--text); font-weight: 700; }
+  .qline { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .score-cell { font-weight: 800; }
+  .spr-bad { color: var(--under); }
+
+  .badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 5px; margin-right: 6px; vertical-align: middle; }
+  .badge-live { background: linear-gradient(135deg, #ff3b52 0%, var(--live) 100%); color: #fff; animation: pulse 2s infinite; }
+  .badge-winner { background: linear-gradient(135deg, #ff6b1a 0%, var(--accent) 100%); color: #fff; }
+  .badge-spread { background: #0f766e; color: #fff; }
+  .badge-total { background: #334155; color: #f8fafc; }
+  .badge-prop { background: #1e2534; color: #cbd5e1; border: 1px solid #2e374b; }
+  .period { color: var(--live); font-size: 11px; font-weight: 700; margin-left: 6px; }
+
+  .poly-link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; display: inline-flex; border-radius: 6px; padding: 3px 7px; }
+  .poly-link:hover { color: var(--accent); background: var(--accent-soft); }
+  .empty { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; color: var(--muted); padding: 48px 24px; text-align: center; margin-top: 10px; box-shadow: var(--card-shadow); }
+
+  .llm-panel { margin-top: 32px; background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--accent-red); border-radius: 14px; padding: 18px 20px; box-shadow: var(--card-shadow); }
+  .llm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+  .llm-title { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
+  .token-pill { font-size: 11px; color: var(--muted); font-weight: 600; background: var(--surface-inset); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
+  textarea {
+    width: 100%; height: 300px; background: var(--surface-inset); color: #e2e8f0;
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px; line-height: 1.5; resize: vertical; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  textarea:focus { background: #11151f; border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.22); }
+  .copy-hint { color: var(--muted); font-size: 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  th.sortable { cursor: pointer; }
+  th.sortable:hover { color: var(--text); }
+  th.sortable .sort-ind { margin-left: 4px; opacity: 0.5; font-size: 10px; }
+  th.sortable.sorted .sort-ind { opacity: 1; color: var(--accent); }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="title-area">
+      <h1>Polymarket Sports Odds Finder <span class="v2-badge">V3.2</span></h1>
+      <div class="sub">
+        One ranked view of the best-fit sporting markets: winners, lines, totals and allowlisted player props.
+        Score = tradability fit (price window, depth, spread, activity, class prior). It is not edge or fair value; the LLM judges each pick.
+        Outer price bounds <span id="bandDisplay"></span>.
+      </div>
+    </div>
+    <div class="header-actions">
+      <div id="cacheStatus" class="cache-pill" style="display:none;"></div>
+      <button class="secondary small" id="refreshBtn" onclick="fetchGames(true)" title="Bypass cache and pull fresh data from Polymarket">Force Refresh</button>
+      <button class="secondary" id="tunablesToggleBtn" onclick="toggleTunables()">Settings</button>
+    </div>
+  </div>
+
+  <div id="tunablesDrawer" class="tunables-drawer">
+    <div class="drawer-grid">
+      <div class="drawer-field">
+        <label>Outer price floor</label>
+        <input type="number" id="minPriceInput" step="0.01" min="0" max="0.99" value="{{ min_price }}" />
+        <div class="hint">Hard gate. Best-fit plateau inside it is 0.66 to 0.82 (set server-side).</div>
+      </div>
+      <div class="drawer-field">
+        <label>Outer price ceiling</label>
+        <input type="number" id="maxPriceInput" step="0.01" min="0.01" max="1" value="{{ max_price }}" />
+        <div class="hint">Hard gate on ask (mid when no book).</div>
+      </div>
+      <div class="drawer-field">
+        <label>Extra liquidity floor ($)</label>
+        <input type="number" id="minLiqInput" step="100" min="0" value="{{ extra_liq }}" />
+        <div class="hint">Applied as max(class floor, this). Class floors: winner 2,500 / line, total 2,000 / prop 1,500.</div>
+      </div>
+      <div class="drawer-field">
+        <label>Price gate basis</label>
+        <select id="priceBasisSelect" style="width:100%;">
+          <option value="ask">Ask (cost to buy)</option>
+          <option value="mid">Implied (shown %)</option>
+        </select>
+        <div class="hint">Ask: a 79.6% implied row with an 80.4c ask fails a 0.80 ceiling. Implied: gate on the shown %. The score always uses the ask.</div>
+      </div>
+      <div class="drawer-field">
+        <label>Slate size</label>
+        <input type="number" id="limitInput" step="1" min="1" max="40" value="{{ slate_size }}" />
+        <div class="hint">Rows preselected for the LLM prompt.</div>
+      </div>
+    </div>
+    <div class="drawer-actions">
+      <div class="presets-group">
+        <span class="presets-label">Presets:</span>
+        <button class="secondary small" onclick="applyPreset('default')">Default (0.55 to 0.92)</button>
+        <button class="secondary small" onclick="applyPreset('wide')">Wide (0.50 to 0.95)</button>
+        <button class="secondary small" onclick="applyPreset('hrr')">MLB H+R+RBI</button>
+        <button class="secondary small" onclick="applyPreset('nba')" title="Player stat props: points, rebounds, assists, threes, points+rebounds+assists. Pair with the league chips.">NBA stats</button>
+        <button class="secondary small" onclick="applyPreset('nfl')" title="Player stat props: passing, rushing, receiving yards, receptions, passing TDs, anytime TD, completions, attempts.">NFL stats</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="secondary small" onclick="resetToDefaults()">Reset</button>
+        <button class="small" onclick="saveUserPreferences()">Save as My Defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="control-card">
+    <div class="main-controls">
+      <button id="fetchBtn" onclick="fetchGames(false)">Fetch Games</button>
+
+      <div class="segmented" id="windowSeg" title="Start-time window. Today ends at 04:00 local.">
+        <button class="seg-btn active" data-win="today" onclick="setWindow('today')">Rest of today</button>
+        <button class="seg-btn" data-win="3h" onclick="setWindow('3h')">Next 3h</button>
+        <button class="seg-btn" data-win="24h" onclick="setWindow('24h')">Next 24h</button>
+      </div>
+
+      <label class="toggle" title="Include events already in progress (prices move fast; cached up to 90s)">
+        <input type="checkbox" id="liveToggle" />
+        Include Live
+      </label>
+    </div>
+
+    <div class="status-area"><span id="statusText">Ready to fetch</span></div>
+
+    <div class="preset-pill" id="typePill">
+      <span id="typePillText"></span>
+      <button class="secondary small" onclick="clearTypes()" title="Clear the market-type filter">x</button>
+    </div>
+
+    <div class="chip-row" id="classChips"></div>
+    <div class="chip-row" id="leagueChips"></div>
+    <div class="chip-row" id="leagueHidden" style="display:none;"></div>
+
+    <details class="diag" id="diagnostics" style="display:none;">
+      <summary id="diagSummary">Diagnostics</summary>
+      <div id="diagBody"></div>
+    </details>
+
+    <div class="sub-controls">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Filter by team, player, or matchup..." oninput="onSearchInput()" />
+      </div>
+      <div class="segmented">
+        <button class="odds-btn active" id="btnProb" onclick="setOddsFormat('prob')">Prob %</button>
+        <button class="odds-btn" id="btnAmerican" onclick="setOddsFormat('american')">American</button>
+        <button class="odds-btn" id="btnDecimal" onclick="setOddsFormat('decimal')">Decimal</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="selection-bar" id="selectionBar" style="display:none;">
+    <div>
+      <span id="rowCountLabel">0 markets</span>
+      <span style="margin:0 6px;">&middot;</span>
+      <span id="selectedCountLabel" style="color:var(--text);font-weight:600;">0 selected for LLM</span>
+    </div>
+    <div class="selection-actions">
+      <button class="secondary small" onclick="selectSlate()">Select Slate (Algo)</button>
+      <button class="secondary small" onclick="selectAll(true)">Select All</button>
+      <button class="secondary small" onclick="selectAll(false)">Deselect All</button>
+    </div>
+  </div>
+
+  <table id="resultsTable" style="display:none">
+    <thead>
+      <tr>
+        <th style="width:34px; text-align:center;">
+          <input type="checkbox" id="masterCheckbox" onchange="toggleMasterCheckbox(this.checked)" title="Select/Deselect All" />
+        </th>
+        <th class="sortable" data-sort="rank" onclick="sortBy('rank')" title="Back to ranked order" style="width:44px;">#<span class="sort-ind"></span></th>
+        <th class="sortable" data-sort="start" onclick="sortBy('start')">Start (Local)<span class="sort-ind"></span></th>
+        <th class="sortable" data-sort="sport" onclick="sortBy('sport')">Sport<span class="sort-ind"></span></th>
+        <th class="sortable" data-sort="matchup" onclick="sortBy('matchup')">Market<span class="sort-ind"></span></th>
+        <th class="sortable" data-sort="selection" onclick="sortBy('selection')">Selection<span class="sort-ind"></span></th>
+        <th class="sortable num" data-sort="prob" onclick="sortBy('prob')">Implied<span class="sort-ind"></span></th>
+        <th class="sortable num" data-sort="ask" onclick="sortBy('ask')" title="Cost to buy this side. The price gate and score use this (Settings: price gate basis).">Ask<span class="sort-ind"></span></th>
+        <th class="sortable num" data-sort="spread" onclick="sortBy('spread')">Spread<span class="sort-ind"></span></th>
+        <th class="sortable num" data-sort="liquidity" onclick="sortBy('liquidity')">Liquidity<span class="sort-ind"></span></th>
+        <th class="sortable num" data-sort="score" onclick="sortBy('score')" title="Tradability fit, 0 to 100. Not edge.">Score<span class="sort-ind"></span></th>
+        <th style="width:44px; text-align:center;">Link</th>
+      </tr>
+    </thead>
+    <tbody id="resultsBody"></tbody>
+  </table>
+
+  <div id="emptyMsg" class="empty" style="display:none">
+    No markets passed the gates for this window. Open Diagnostics to see what was rejected and why.
+  </div>
+
+  <div class="llm-panel" id="llmPanel" style="display:none">
+    <div class="llm-header">
+      <div class="llm-title">
+        <span>LLM Prompt Block</span>
+        <span class="token-pill" id="tokenPill">0 rows &middot; ~0 tokens</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select id="promptTemplateSelect" onchange="onTemplateChange()">
+          <option value="ev">Value check per pick</option>
+          <option value="intel">Lineups, injuries and weather</option>
+          <option value="table">Clean markdown table only</option>
+          <option value="custom">Custom saved template</option>
+        </select>
+        <button id="copyBtn" onclick="copyToClipboard()">Copy Prompt</button>
+      </div>
+    </div>
+    <textarea id="llmTextArea" spellcheck="false"></textarea>
+    <div class="copy-hint">
+      <span>Checked rows are reflected in this prompt in real time, in ranked order.</span>
+      <span id="copyConfirm" style="color:var(--good);font-weight:600;display:none;">Copied to clipboard</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+let allGames = [];            // backend rank order (slate first, then the rest by score)
+let displayedGames = [];
+let selectedGameIds = new Set();
+let oddsFormat = "prob";
+let sortKey = null;           // null = backend ranked order
+let sortDir = "desc";
+let promptTemplate = "ev";
+let windowMode = "today";
+let activeTypes = "";         // sportsMarketType filter, set only by a visible preset
+let classFilter = new Set(["winner", "line", "total", "prop"]);
+let leagueSel = new Set();    // server-side exact-match league filter, persisted
+let leaguePool = {};          // league -> eligible markets (before the league gate)
+let leagueHidden = {};        // league -> eligible markets the league filter removed
+const MAX_LEAGUE_CHIPS = 24;
+let lastDiag = null;
+
+const PROP_GROUPS = {{ prop_groups | tojson }};   // market-type groups from the backend allowlist
+const STORAGE_PREFIX = "polybet_v3_";   // new prefix: V2 saved 0.65/0.82 bands and $50 liquidity must not leak in
+const CLASS_LABELS = { winner: "Winner", line: "Line", total: "Total", prop: "Prop" };
+const DEFAULTS = { minPrice: "{{ min_price }}", maxPrice: "{{ max_price }}", minLiq: "{{ extra_liq }}", limit: "{{ slate_size }}", priceBasis: "ask" };
+
+const store = {
+  get(k) { try { return localStorage.getItem(STORAGE_PREFIX + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(STORAGE_PREFIX + k, v); } catch (e) {} },
+};
+
+function el(id) { return document.getElementById(id); }
+
+function init() {
+  loadSavedPreferences();
+  renderClassChips({});
+  renderLeagueChips();
+  updateBandDisplay();
+  syncWindowButtons();
+  syncTypePill();
+}
+
+// ---------------------------------------------------------------------------
+// Controls
+// ---------------------------------------------------------------------------
+function updateBandDisplay() {
+  el("bandDisplay").textContent = `${el("minPriceInput").value} to ${el("maxPriceInput").value}`;
+}
+
+function toggleTunables() {
+  const drawer = el("tunablesDrawer");
+  drawer.classList.toggle("open");
+  el("tunablesToggleBtn").classList.toggle("active", drawer.classList.contains("open"));
+}
+
+function setWindow(w) {
+  windowMode = w;
+  syncWindowButtons();
+  el("statusText").textContent = "Window changed. Click Fetch Games to apply";
+}
+function syncWindowButtons() {
+  document.querySelectorAll("#windowSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.win === windowMode));
+}
+
+function syncTypePill() {
+  const pill = el("typePill");
+  pill.style.display = activeTypes ? "inline-flex" : "none";
+  el("typePillText").textContent = activeTypes ? `Type filter active: ${activeTypes}` : "";
+}
+function clearTypes() {
+  activeTypes = "";
+  syncTypePill();
+  el("statusText").textContent = "Type filter cleared. Click Fetch Games to apply";
+}
+
+function applyPreset(type) {
+  if (type === "default") {
+    el("minPriceInput").value = DEFAULTS.minPrice;
+    el("maxPriceInput").value = DEFAULTS.maxPrice;
+    el("minLiqInput").value = DEFAULTS.minLiq;
+    el("priceBasisSelect").value = DEFAULTS.priceBasis;
+    activeTypes = "";
+  } else if (type === "wide") {
+    el("minPriceInput").value = 0.50;
+    el("maxPriceInput").value = 0.95;
+    activeTypes = "";
+  } else if (type === "nba" || type === "nfl") {
+    // Type filter only; the price band stays whatever Settings holds. Pair with the league chips.
+    activeTypes = PROP_GROUPS[type].join(",");
+  } else if (type === "hrr") {
+    // Visible, named filter (was a hidden MLB mode in V2.2). Server applies it before scoring.
+    el("minPriceInput").value = 0.50;
+    el("maxPriceInput").value = 0.95;
+    activeTypes = "baseball_player_hits_runs_rbis";
+  }
+  syncTypePill();
+  updateBandDisplay();
+}
+
+function saveUserPreferences() {
+  store.set("minPrice", el("minPriceInput").value);
+  store.set("maxPrice", el("maxPriceInput").value);
+  store.set("minLiq", el("minLiqInput").value);
+  store.set("limit", el("limitInput").value);
+  store.set("priceBasis", el("priceBasisSelect").value);
+  store.set("window", windowMode);
+  store.set("live", el("liveToggle").checked ? "1" : "0");
+  store.set("oddsFormat", oddsFormat);
+  store.set("promptTemplate", promptTemplate);
+  el("statusText").textContent = "Preferences saved as default";
+  setTimeout(() => { el("statusText").textContent = "Ready"; }, 2500);
+}
+
+function loadSavedPreferences() {
+  const map = { minPrice: "minPriceInput", maxPrice: "maxPriceInput", minLiq: "minLiqInput", limit: "limitInput" };
+  Object.keys(map).forEach(k => { const v = store.get(k); if (v !== null && v !== "") el(map[k]).value = v; });
+  const pb = store.get("priceBasis");
+  if (pb === "ask" || pb === "mid") el("priceBasisSelect").value = pb;
+  try { const l = JSON.parse(store.get("leagues") || "[]"); if (Array.isArray(l)) leagueSel = new Set(l.map(String)); } catch (e) {}
+  const w = store.get("window");
+  if (w === "today" || w === "3h" || w === "24h") windowMode = w;
+  if (store.get("live") === "1") el("liveToggle").checked = true;
+  const fmt = store.get("oddsFormat");
+  if (fmt) setOddsFormat(fmt);
+  const tpl = store.get("promptTemplate");
+  if (tpl) { promptTemplate = tpl; el("promptTemplateSelect").value = tpl; }
+}
+
+function resetToDefaults() {
+  applyPreset("default");
+  el("limitInput").value = DEFAULTS.limit;
+  windowMode = "today";
+  el("liveToggle").checked = false;
+  syncWindowButtons();
+}
+
+function setOddsFormat(fmt) {
+  oddsFormat = fmt;
+  el("btnProb").classList.toggle("active", fmt === "prob");
+  el("btnAmerican").classList.toggle("active", fmt === "american");
+  el("btnDecimal").classList.toggle("active", fmt === "decimal");
+  if (displayedGames.length) renderTable();
+}
+
+// ---------------------------------------------------------------------------
+// Chips (client-side view filters over the fetched ranked set)
+// ---------------------------------------------------------------------------
+function renderClassChips(counts) {
+  const row = el("classChips");
+  row.innerHTML = '<span class="chip-label">Class</span>';
+  Object.keys(CLASS_LABELS).forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip" + (classFilter.has(c) ? " on" : "");
+    b.innerHTML = `${CLASS_LABELS[c]}<span class="n">${counts[c] || 0}</span>`;
+    b.onclick = () => {
+      if (classFilter.has(c)) classFilter.delete(c); else classFilter.add(c);
+      applyFilterAndSort();
+      renderChips();
+    };
+    row.appendChild(b);
+  });
+}
+
+function saveLeagues() { store.set("leagues", JSON.stringify([...leagueSel])); }
+
+function toggleLeague(name) {
+  if (leagueSel.has(name)) leagueSel.delete(name); else leagueSel.add(name);
+  saveLeagues();
+  renderLeagueChips();
+  fetchGames(false);   // the filter is server-side so the slate refills from these leagues; the cache makes it cheap
+}
+
+function clearLeagues() {
+  leagueSel.clear();
+  saveLeagues();
+  renderLeagueChips();
+  fetchGames(false);
+}
+
+function renderLeagueChips() {
+  const row = el("leagueChips");
+  row.innerHTML = '<span class="chip-label">League</span>';
+  const names = Object.keys(leaguePool).sort((a, b) => leaguePool[b] - leaguePool[a] || a.localeCompare(b));
+  if (!names.length && !leagueSel.size) return;
+  const shown = new Set(leagueSel);
+  names.slice(0, MAX_LEAGUE_CHIPS).forEach(n => shown.add(n));
+  const all = document.createElement("button");
+  all.className = "chip" + (leagueSel.size === 0 ? " on" : "");
+  all.textContent = "All leagues";
+  all.title = "No league filter";
+  all.onclick = clearLeagues;
+  row.appendChild(all);
+  [...shown].sort((a, b) => (leaguePool[b] || 0) - (leaguePool[a] || 0) || a.localeCompare(b)).forEach(n => {
+    const b = document.createElement("button");
+    b.className = "chip" + (leagueSel.has(n) ? " on" : "");
+    b.innerHTML = `${escapeHtml(n)}<span class="n">${leaguePool[n] || 0}</span>`;
+    b.title = "Eligible markets in this league (price, liquidity and spread gates passed)";
+    b.onclick = () => toggleLeague(n);
+    row.appendChild(b);
+  });
+  const rest = names.filter(n => !shown.has(n)).sort((a, b) => a.localeCompare(b));
+  if (rest.length) {
+    const sel = document.createElement("select");
+    sel.innerHTML = `<option value="">+ ${rest.length} more leagues</option>` +
+      rest.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${leaguePool[n]})</option>`).join("");
+    sel.onchange = () => { if (sel.value) toggleLeague(sel.value); };
+    row.appendChild(sel);
+  }
+}
+
+function renderLeagueHidden() {
+  const box = el("leagueHidden");
+  const entries = Object.entries(leagueHidden);
+  if (!leagueSel.size || !entries.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  const total = entries.reduce((a, [, n]) => a + n, 0);
+  box.style.display = "flex";
+  box.innerHTML = `<span class="chip-label warn">Hidden by league filter: ${total} eligible</span>`;
+  entries.slice(0, 12).forEach(([name, n]) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.innerHTML = `${escapeHtml(name)}<span class="n">${n}</span>`;
+    b.title = "Passed price, liquidity and spread gates. Click to include this league.";
+    b.onclick = () => toggleLeague(name);
+    box.appendChild(b);
+  });
+  if (entries.length > 12) {
+    const more = document.createElement("span");
+    more.className = "chip-label";
+    more.textContent = `+${entries.length - 12} more`;
+    box.appendChild(more);
+  }
+}
+
+function renderChips() {
+  const counts = {};
+  allGames.forEach(g => { counts[g.cls] = (counts[g.cls] || 0) + 1; });
+  renderClassChips(counts);
+  renderLeagueChips();
+  renderLeagueHidden();
+}
+
+// ---------------------------------------------------------------------------
+// Fetch
+// ---------------------------------------------------------------------------
+let fetchSeq = 0;
+async function fetchGames(force = false) {
+  const seq = ++fetchSeq;
+  const btn = el("fetchBtn"), refreshBtn = el("refreshBtn"), status = el("statusText"), cachePill = el("cacheStatus");
+  btn.disabled = true;
+  refreshBtn.disabled = true;
+  status.textContent = force ? "Refreshing live data..." : "Fetching from Polymarket (first scan can take a while)...";
+  updateBandDisplay();
+
+  const params = new URLSearchParams();
+  params.set("window", windowMode);
+  params.set("min_price", el("minPriceInput").value);
+  params.set("max_price", el("maxPriceInput").value);
+  params.set("min_liq", el("minLiqInput").value || "0");
+  params.set("limit", el("limitInput").value || "14");
+  if (el("liveToggle").checked) params.set("live", "1");
+  if (force) params.set("force", "1");
+  if (activeTypes) params.set("types", activeTypes);
+  params.set("price_basis", el("priceBasisSelect").value);
+  leagueSel.forEach(l => params.append("league", l));
+
+  try {
+    const res = await fetch(`/api/games?${params.toString()}`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (seq !== fetchSeq) return;   // a newer fetch (e.g. a league chip click) superseded this one
+
+    allGames = data.games || [];
+    lastDiag = data;
+    leaguePool = data.league_pool || {};
+    leagueHidden = data.league_hidden || {};
+    cachePill.style.display = "inline-flex";
+    cachePill.textContent = data.cached ? `Cached ${data.cache_age_seconds}s ago` : "Freshly fetched";
+
+    selectedGameIds.clear();
+    (data.llm_games || []).forEach(g => { if (g.id) selectedGameIds.add(g.id); });
+
+    classFilter = new Set(["winner", "line", "total", "prop"]);
+    sortKey = null;
+    updateSortIndicators();
+    renderChips();
+    applyFilterAndSort();
+    renderDiagnostics(data);
+
+    const live = allGames.filter(g => g.live).length;
+    const cc = data.class_counts || {};
+    status.textContent = `${allGames.length} ranked (${data.admitted_before_dedupe} admitted) · ` +
+      `${cc.winner || 0} winner · ${(cc.line || 0) + (cc.total || 0)} line/total · ${cc.prop || 0} prop · ` +
+      `${selectedGameIds.size} in slate · ${live} live` +
+      (leagueSel.size ? ` · ${Object.values(leagueHidden).reduce((a, n) => a + n, 0)} hidden by league filter` : "");
+  } catch (err) {
+    status.textContent = "Error: " + err.message;
+  } finally {
+    if (seq === fetchSeq) { btn.disabled = false; refreshBtn.disabled = false; }
+  }
+}
+
+function renderDiagnostics(d) {
+  const box = el("diagnostics");
+  box.style.display = "block";
+  const cov = d.coverage || {};
+  const warns = (cov.warnings || []);
+  el("diagSummary").innerHTML = `Diagnostics: ${cov.events_scanned || 0} events scanned · ${cov.candidates || 0} candidate selections · ` +
+    `${cov.fetch_seconds ?? "?"}s fetch` + (warns.length ? ` · <span class="warn">${warns.length} warning(s)</span>` : "");
+  let html = "";
+  if (warns.length) html += `<div class="warn">${warns.map(escapeHtml).join("<br>")}</div>`;
+  const adm = (d.rejections && d.rejections.admission) || {};
+  const classes = Object.keys(adm);
+  if (classes.length) {
+    html += `<table><thead><tr><th>Class</th><th>Rejection reason</th><th>Selections</th></tr></thead><tbody>`;
+    classes.forEach(c => {
+      Object.entries(adm[c]).sort((a, b) => b[1] - a[1]).forEach(([r, n]) => {
+        html += `<tr><td>${escapeHtml(c)}</td><td>${escapeHtml(r)}</td><td>${n}</td></tr>`;
+      });
+    });
+    html += `</tbody></table>`;
+  }
+  const cls = (d.rejections && d.rejections.classification) || {};
+  if (Object.keys(cls).length) {
+    html += `<div style="margin-top:8px;"><strong>Not classified (markets):</strong> ` +
+      Object.entries(cls).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${escapeHtml(r)} ${n}`).join(" · ") + `</div>`;
+  }
+  const types = (d.rejections && d.rejections.unadmitted_types) || {};
+  if (Object.keys(types).length) {
+    html += `<div style="margin-top:8px;"><strong>Market types not admitted</strong> (candidates for the prop allowlist): ` +
+      Object.entries(types).map(([t, n]) => `${escapeHtml(t)} ${n}`).join(" · ") + `</div>`;
+  }
+  el("diagBody").innerHTML = html || "No rejections recorded.";
+}
+
+// ---------------------------------------------------------------------------
+// Filter and sort (default order is the backend's ranked order)
+// ---------------------------------------------------------------------------
+function onSearchInput() { applyFilterAndSort(); }
+
+function applyFilterAndSort() {
+  const query = (el("searchInput").value || "").trim().toLowerCase();
+  displayedGames = allGames.filter(g => {
+    if (!classFilter.has(g.cls)) return false;
+    if (!query) return true;
+    return [g.matchup, g.question, g.selection, g.sport, g.tier_label]
+      .some(v => String(v || "").toLowerCase().includes(query));
+  });
+
+  if (sortKey && sortKey !== "rank") {
+    const dir = sortDir === "asc" ? 1 : -1;
+    const val = (g) => {
+      switch (sortKey) {
+        case "start": return g.start_iso || "";
+        case "matchup": return g.matchup || "";
+        case "prob": return Number(g.probability) || 0;
+        case "ask": return g.ask == null ? -1 : Number(g.ask);
+        case "spread": return g.spread == null ? 9 : Number(g.spread);
+        case "liquidity": return Number(g.liquidity) || 0;
+        case "score": return Number(g.score) || 0;
+        default: return g[sortKey] || "";
+      }
+    };
+    displayedGames.sort((a, b) => {
+      const va = val(a), vb = val(b);
+      if (typeof va === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }
+  // sortKey null or "rank": keep backend order (slate first, then by score).
+
+  renderTable();
+  updateLlmBlock();
+  updateSelectionCounters();
+}
+
+function sortBy(key) {
+  if (key === "rank") {
+    sortKey = null;
+  } else if (sortKey === key) {
+    sortDir = sortDir === "asc" ? "desc" : "asc";
+  } else {
+    sortKey = key;
+    sortDir = ["prob", "ask", "liquidity", "score"].includes(key) ? "desc" : "asc";
+  }
+  updateSortIndicators();
+  applyFilterAndSort();
+}
+
+function updateSortIndicators() {
+  document.querySelectorAll("th.sortable").forEach(th => {
+    const key = th.getAttribute("data-sort");
+    const ind = th.querySelector(".sort-ind");
+    const active = (key === sortKey) || (key === "rank" && sortKey === null);
+    th.classList.toggle("sorted", active);
+    if (!ind) return;
+    if (key === "rank") ind.textContent = active ? " ●" : "";
+    else ind.textContent = (key === sortKey) ? (sortDir === "asc" ? " ▲" : " ▼") : "";
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+function formatOddsDisplay(g) {
+  const prob = Number(g.probability) || 0;
+  const pct = (prob * 100).toFixed(1) + "%";
+  if (oddsFormat === "american") return `<span class="prob-pill">${escapeHtml(g.american_odds || "—")}</span> <span class="odds-text">(${pct})</span>`;
+  if (oddsFormat === "decimal") return `<span class="prob-pill">${g.odds_multiplier ? g.odds_multiplier + "x" : "—"}</span> <span class="odds-text">(${pct})</span>`;
+  return `<span class="prob-pill">${pct}</span>`;
+}
+
+function formatLocalTime(iso) {
+  if (!iso) return "(no time)";
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function getTierBadge(g) {
+  if (g.cls === "winner") return '<span class="badge badge-winner">WINNER</span>';
+  if (g.cls === "line") return '<span class="badge badge-spread">LINE</span>';
+  if (g.cls === "total") return '<span class="badge badge-total">TOTAL</span>';
+  return '<span class="badge badge-prop">PROP</span>';
+}
+
+function cents(v) { return v == null ? "—" : (Number(v) * 100).toFixed(1) + "¢"; }
+
+function partsTitle(g) {
+  const p = g.score_parts || {};
+  return `price ${p.price} · depth ${p.depth} · friction ${p.friction}${g.book_known ? "" : " (spread unknown)"} · activity ${p.activity} · prior ${p.prior}`;
+}
+
+function renderTable() {
+  const table = el("resultsTable"), body = el("resultsBody"), empty = el("emptyMsg");
+  const selBar = el("selectionBar"), llmPanel = el("llmPanel");
+  body.innerHTML = "";
+
+  if (!displayedGames.length) {
+    table.style.display = "none";
+    empty.style.display = "block";
+    selBar.style.display = lastDiag ? "flex" : "none";
+    llmPanel.style.display = "none";
+    return;
+  }
+  empty.style.display = "none";
+  table.style.display = "table";
+  selBar.style.display = "flex";
+  llmPanel.style.display = "block";
+
+  const ranked = (sortKey === null);
+  let sawSlate = false, dividerDone = false;
+  displayedGames.forEach(g => {
+    if (ranked) {
+      if (g.in_slate) sawSlate = true;
+      else if (sawSlate && !dividerDone) {
+        dividerDone = true;
+        const div = document.createElement("tr");
+        div.className = "slate-divider";
+        div.innerHTML = '<td colspan="12">Not in slate: held back by the 2-per-game, per-class or per-sport cap, or by slate size (still ranked by score)</td>';
+        body.appendChild(div);
+      }
+    }
+    const isSelected = selectedGameIds.has(g.id);
+    const liveBadge = g.live ? '<span class="badge badge-live">LIVE</span>' : "";
+    const period = (g.live && g.period) ? `<span class="period">${escapeHtml(g.period)}</span>` : "";
+    const selClass = String(g.selection).trim().toLowerCase() === "under" ? "sel-under" : "sel-over";
+    const liqVal = g.liquidity ? "$" + Math.round(Number(g.liquidity)).toLocaleString() : "—";
+    const polyUrl = g.polymarket_url || "https://polymarket.com";
+    const sprClass = (g.spread != null && g.spread > 0.03) ? "spr-bad" : "";
+    const qline = g.cls === "winner" ? "" : `<div class="qline">${escapeHtml(g.question)}</div>`;
+
+    const tr = document.createElement("tr");
+    tr.className = (g.live ? "live-row " : "") + (g.in_slate ? "slate-row" : "");
+    tr.innerHTML = `
+      <td style="text-align:center;"><input type="checkbox" ${isSelected ? "checked" : ""} onchange="toggleRowSelection('${escapeHtml(g.id)}', this.checked)" /></td>
+      <td class="rank">${g.rank}</td>
+      <td style="white-space:nowrap;">${escapeHtml(formatLocalTime(g.start_iso))}</td>
+      <td><strong>${escapeHtml(g.sport || "")}</strong></td>
+      <td>${liveBadge}${getTierBadge(g)}<span>${escapeHtml(g.matchup || g.question || "")}</span>${period}${qline}</td>
+      <td class="${selClass}">${escapeHtml(g.selection || "")}</td>
+      <td class="num">${formatOddsDisplay(g)}</td>
+      <td class="num" style="color:var(--muted);">${cents(g.ask)}</td>
+      <td class="num ${sprClass}">${cents(g.spread)}</td>
+      <td class="num" style="color:var(--muted);">${escapeHtml(liqVal)}</td>
+      <td class="num score-cell" title="${escapeHtml(partsTitle(g))}">${(Number(g.score) * 100).toFixed(1)}</td>
+      <td style="text-align:center;"><a href="${escapeHtml(polyUrl)}" target="_blank" rel="noopener noreferrer" class="poly-link" title="Open on Polymarket">&#8599;</a></td>
+    `;
+    body.appendChild(tr);
+  });
+  updateMasterCheckboxState();
+}
+
+// ---------------------------------------------------------------------------
+// Selection
+// ---------------------------------------------------------------------------
+function toggleRowSelection(id, checked) {
+  if (checked) selectedGameIds.add(id); else selectedGameIds.delete(id);
+  updateSelectionCounters();
+  updateMasterCheckboxState();
+  updateLlmBlock();
+}
+
+function selectAll(checked) {
+  displayedGames.forEach(g => { if (checked) selectedGameIds.add(g.id); else selectedGameIds.delete(g.id); });
+  renderTable();
+  updateSelectionCounters();
+  updateLlmBlock();
+}
+
+function selectSlate() {
+  selectedGameIds.clear();
+  allGames.filter(g => g.in_slate).forEach(g => selectedGameIds.add(g.id));
+  renderTable();
+  updateSelectionCounters();
+  updateLlmBlock();
+}
+
+function toggleMasterCheckbox(checked) { selectAll(checked); }
+
+function updateMasterCheckboxState() {
+  const master = el("masterCheckbox");
+  master.checked = displayedGames.length > 0 && displayedGames.every(g => selectedGameIds.has(g.id));
+}
+
+function updateSelectionCounters() {
+  el("rowCountLabel").textContent = `${displayedGames.length} markets`;
+  el("selectedCountLabel").textContent = `${selectedGameIds.size} selected for LLM`;
+}
+
+// ---------------------------------------------------------------------------
+// Prompt generation
+// ---------------------------------------------------------------------------
+function onTemplateChange() {
+  promptTemplate = el("promptTemplateSelect").value;
+  store.set("promptTemplate", promptTemplate);
+  updateLlmBlock();
+}
+
+function buildMarkdownTable(games) {
+  const lines = [];
+  lines.push("| # | Class | Start (Local) | Sport | Matchup | Market | Selection | Implied | Ask | Spread | Liq | Score | Link |");
+  lines.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+  const clean = (s) => String(s == null ? "" : s).replace(/\|/g, "/");
+  for (const g of games) {
+    const implied = `${((Number(g.probability) || 0) * 100).toFixed(1)}%`;
+    const market = g.cls === "winner" ? "Winner" : clean(g.question);
+    const liq = g.liquidity ? "$" + Math.round(Number(g.liquidity)).toLocaleString() : "—";
+    const link = g.polymarket_url || "https://polymarket.com";
+    lines.push(`| ${g.rank} | **${(g.tier_label === "SPREAD" ? "LINE" : g.tier_label) || "PROP"}** | ${formatLocalTime(g.start_iso)}${g.live ? " (LIVE)" : ""} | ${clean(g.sport)} | ${clean(g.matchup)} | ${market} | ${clean(g.selection)} | ${implied} | ${cents(g.ask)} | ${cents(g.spread)} | ${liq} | ${(Number(g.score) * 100).toFixed(0)} | [Polymarket](${link}) |`);
+  }
+  return lines.join("\n");
+}
+
+const TABLE_NOTES = [
+  "Notes:",
+  "- Implied = Polymarket midpoint probability. Ask = cost to buy this side now. Spread = ask minus bid, in cents.",
+  "- Score (0 to 100) is a tool-computed tradability fit: price window, liquidity depth, spread, 24h activity and class. It is NOT edge or fair value.",
+  "- Class: WINNER = full-event moneyline/match winner. LINE = spread/handicap. TOTAL = game or team total. PROP = player stat prop (void/refund risk if the player does not play; lineups may be unconfirmed for later starts).",
+  "- Rows are in ranked order. Rows marked (LIVE) are in progress and may be stale by up to 90 seconds.",
+].join("\n");
+
+function updateLlmBlock() {
+  const selectedGames = allGames.filter(g => selectedGameIds.has(g.id));
+  const tableMd = buildMarkdownTable(selectedGames);
+  let promptText = "";
+
+  if (promptTemplate === "ev") {
+    promptText = [
+      "You are a sports-betting analyst reviewing a screened slate of Polymarket markets. The tool only filtered and ranked them for price, depth and spread; it made no judgment on whether any pick is good.",
+      "",
+      "YOUR TASK, PER PICK:",
+      "1. State whether the implied probability looks too low, fair, or too high, and why (form, matchup, lineup, injuries, pitching, rest, venue).",
+      "2. If you can access live odds or the web, compare against sharp books (Pinnacle, Circa) and show the no-vig line you used. If you cannot, say so plainly. Do not invent book lines or EV numbers.",
+      "3. Flag props that carry lineup, minutes, or void risk, and any pick that is correlated with another in the table.",
+      "4. Give a verdict per pick: Pass, Lean, or Strong, with confidence and the single biggest risk.",
+      "5. Finish with at most 3 picks you rank highest, and say what would change your mind.",
+      "",
+      tableMd,
+      "",
+      TABLE_NOTES,
+    ].join("\n");
+  } else if (promptTemplate === "intel") {
+    promptText = [
+      "Review the following Polymarket sports markets.",
+      "",
+      "INTEL AND SITUATIONAL RESEARCH REQUEST:",
+      "1. Check for breaking injury news, late lineup scratches, or confirmed starting lineups. Cite the source and its time.",
+      "2. For baseball: confirm starting pitchers and bullpen availability.",
+      "3. For outdoor events (MLB, NFL, CFB, soccer): evaluate forecast weather (rain, wind, extreme heat or cold).",
+      "4. Flag red flags or traps that could jeopardize these favorites, especially for player props (minutes, role, DNP risk).",
+      "",
+      tableMd,
+      "",
+      TABLE_NOTES,
+    ].join("\n");
+  } else if (promptTemplate === "custom") {
+    const savedCustom = store.get("customPrompt") ||
+      "Analyze these Polymarket sports markets and give a verdict per pick:\n\n{table}\n\nRecommendations:";
+    promptText = savedCustom.replace("{table}", tableMd);
+  } else {
+    promptText = [
+      "Polymarket sports slate (ranked)",
+      "",
+      tableMd,
+      "",
+      TABLE_NOTES,
+    ].join("\n");
+  }
+
+  el("llmTextArea").value = promptText;
+  const tokens = Math.round(promptText.length / 3.8);
+  el("tokenPill").textContent = `${selectedGames.length} rows · ~${tokens} tokens`;
+}
+
+function copyToClipboard() {
+  const ta = el("llmTextArea"), confirmEl = el("copyConfirm");
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  const done = () => { confirmEl.style.display = "inline"; setTimeout(() => { confirmEl.style.display = "none"; }, 2500); };
+  navigator.clipboard.writeText(ta.value).then(done).catch(() => { document.execCommand("copy"); done(); });
+}
+
+["minPriceInput", "maxPriceInput"].forEach(id => el(id).addEventListener("input", updateBandDisplay));
+init();
+</script>
+</body>
+</html>
