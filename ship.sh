@@ -13,7 +13,7 @@ fi
 
 echo "== Tests =="
 if [[ -d tests ]]; then
-  ./venv/bin/python -m pytest tests -q
+  ./venv/bin/python -m unittest discover -s tests -q
 else
   echo "No tests/ directory yet — skipping (Claude review item #1)"
 fi

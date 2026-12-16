@@ -947,7 +947,7 @@ function updateMasterCheckboxState() {
 
 function updateSelectionCounters() {
   el("rowCountLabel").textContent = `${displayedGames.length} markets`;
-  el("selectedCountLabel").textContent = `${selectedGameIds.size} selected for LLM`;
+  el("selectedCountLabel").textContent = `${allGames.filter(g => selectedGameIds.has(g.id) && classFilter.has(g.cls)).length} selected for LLM`;
 }
 
 // ---------------------------------------------------------------------------
@@ -983,7 +983,7 @@ const TABLE_NOTES = [
 ].join("\n");
 
 function updateLlmBlock() {
-  const selectedGames = allGames.filter(g => selectedGameIds.has(g.id));
+  const selectedGames = allGames.filter(g => selectedGameIds.has(g.id) && classFilter.has(g.cls));
   const tableMd = buildMarkdownTable(selectedGames);
   let promptText = "";
 
