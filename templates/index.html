@@ -754,6 +754,168 @@
       animation-iteration-count: 1 !important;
     }
   }
+
+  /* DORFIC entropy pass: controlled abrasion, collage and geological linework.
+     Decorative layers are pointer-transparent and sit outside the interaction plane. */
+  body {
+    background-image:
+      radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.20), transparent 35%),
+      radial-gradient(ellipse at 92% 78%, rgba(107,25,0,.30), transparent 42%),
+      radial-gradient(rgba(255,255,255,.13) .75px, transparent .95px),
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(255,255,255,.055) 48px, transparent 49px),
+      repeating-linear-gradient(90deg, transparent 0 79px, rgba(35,18,8,.075) 80px, transparent 81px),
+      repeating-linear-gradient(23deg, transparent 0 137px, rgba(255,255,255,.045) 138px, transparent 139px),
+      var(--field-orange);
+    background-size: auto, auto, 11px 11px, auto, auto, auto, auto;
+    background-attachment: fixed;
+  }
+
+  /* Weathering film: print grain, hairline scratches and ink transfer. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: .17;
+    mix-blend-mode: multiply;
+    background-image:
+      repeating-linear-gradient(117deg, transparent 0 31px, rgba(39,17,5,.34) 32px, transparent 33px 71px),
+      repeating-linear-gradient(7deg, transparent 0 83px, rgba(255,255,255,.24) 84px, transparent 85px 151px),
+      radial-gradient(ellipse at 18% 22%, rgba(45,17,0,.30) 0 1px, transparent 2px),
+      radial-gradient(ellipse at 78% 66%, rgba(255,255,255,.40) 0 1px, transparent 2px);
+    background-size: 311px 257px, 419px 337px, 13px 17px, 19px 23px;
+  }
+
+  .hud-topbar {
+    border-bottom-style: dashed;
+    border-bottom-width: 1px;
+  }
+  .hud-topbar::before {
+    content: "FIELD LOG  /  06-25  /  NOISE FLOOR: ELEVATED";
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    transform: translateX(-50%);
+    font-size: 8px;
+    letter-spacing: .2em;
+    opacity: .52;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .wrap { position: relative; }
+  .wrap::before {
+    content: "POLY / ANALYTICAL INSTRUMENT     ·     PRICE IS NOT PROBABILITY     ·     SIGNAL / FRICTION / DEPTH     ·     FIELD COPY 07";
+    position: absolute;
+    top: -13px;
+    right: 5px;
+    max-width: 68%;
+    overflow: hidden;
+    color: rgba(255,255,255,.72);
+    font: 700 7px/1.2 var(--font-mono);
+    letter-spacing: .16em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .header {
+    border-radius: 3px 17px 5px 21px;
+    border-width: 1.5px 2px 2px 1px;
+    background-color: var(--field-orange);
+    background-image:
+      radial-gradient(ellipse at 78% 46%, rgba(255,255,255,.18), transparent 36%),
+      repeating-linear-gradient(173deg, transparent 0 28px, rgba(111,29,0,.10) 29px, transparent 30px 67px),
+      linear-gradient(108deg, var(--field-orange-hi), var(--field-orange) 58%, #e94a08);
+    box-shadow: 4px 8px 0 rgba(93,25,0,.23), 0 14px 28px rgba(90,25,0,.23), inset 0 1px 0 rgba(255,255,255,.52);
+  }
+  .header::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    width: clamp(230px, 31vw, 420px);
+    aspect-ratio: 1;
+    right: -34px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-13deg);
+    opacity: .76;
+    pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23fff4df' stroke-width='1.35' opacity='.8'%3E%3Cpath d='M28 265C54 151 142 52 260 42s215 78 229 194-76 221-192 235S58 413 28 265Z'/%3E%3Cpath d='M49 267C72 166 151 76 260 65s195 70 208 174-70 200-176 213S77 401 49 267Z'/%3E%3Cpath d='M73 264C94 181 164 99 259 89s174 62 186 151-62 176-159 190S96 386 73 264Z'/%3E%3Cpath d='M100 264c18-70 76-139 159-148s151 53 161 129-54 150-137 164-165-58-183-145Z'/%3E%3Cpath d='M133 264c17-58 62-107 126-116s119 43 129 101-44 122-107 136-133-45-148-121Z'/%3E%3Cpath d='M172 263c13-38 44-73 87-78s83 31 89 71-32 83-75 91-91-31-101-84Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%2300e5df' stroke-width='2.2' opacity='.95'%3E%3Cpath d='M319 54c-26 37-30 71-12 101s49 34 79 15'/%3E%3Cpath d='M432 328c-34 9-57 31-63 65s9 57 35 73'/%3E%3C/g%3E%3Cg fill='%23f3f0e6' opacity='.75'%3E%3Ccircle cx='260' cy='42' r='4'/%3E%3Ccircle cx='489' cy='265' r='3'/%3E%3Ccircle cx='260' cy='471' r='4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat,
+      radial-gradient(circle at 50% 50%, rgba(15,20,25,.16), transparent 67%);
+    filter: drop-shadow(2px 4px 0 rgba(96,24,0,.22));
+  }
+  .title-area, .header-actions { position: relative; z-index: 1; }
+  .title-area { flex-basis: 520px; }
+  .header .sub { max-width: 760px; text-shadow: 0 1px 1px rgba(90,20,0,.28); }
+
+  .control-card, .tunables-drawer, .selection-bar {
+    border-radius: 2px 13px 4px 9px;
+    box-shadow: 3px 5px 0 rgba(54,35,20,.13), 0 8px 20px rgba(20,23,31,.13);
+    border-color: rgba(255,255,255,.92);
+  }
+  .control-card {
+    border-left: 5px solid var(--well-dark);
+    border-top-width: 2px;
+    background-image:
+      linear-gradient(92deg, rgba(220,215,202,.32), transparent 28%),
+      repeating-linear-gradient(0deg, transparent 0 33px, rgba(20,23,31,.025) 34px, transparent 35px),
+      linear-gradient(180deg, #fffefa, var(--field-white));
+  }
+  .tunables-drawer {
+    border-radius: 4px 2px 13px 5px;
+    border-left-width: 5px;
+    background-image:
+      radial-gradient(ellipse at 100% 0%, rgba(0,229,223,.07), transparent 32%),
+      linear-gradient(180deg, #fffefa, var(--field-white));
+  }
+  .selection-bar {
+    border-left: 4px solid var(--field-orange);
+    border-radius: 2px 9px 3px 7px;
+  }
+
+  /* Collage fracture: a single off-axis registration mark, kept in the frame. */
+  .control-card::after {
+    content: "///  REGISTRATION SHIFT  +02.4";
+    position: absolute;
+    right: 13px;
+    bottom: -7px;
+    transform: rotate(-2deg);
+    padding: 1px 5px;
+    color: rgba(255,255,255,.88);
+    background: var(--well-dark);
+    font: 700 7px/1.4 var(--font-mono);
+    letter-spacing: .12em;
+    pointer-events: none;
+  }
+
+  table {
+    border-radius: 2px 9px 3px 7px;
+    border-color: #3b414b;
+    box-shadow: 5px 7px 0 rgba(66,20,0,.22), 0 13px 25px rgba(20,23,31,.25);
+    background-image: repeating-linear-gradient(0deg, transparent 0 37px, rgba(255,255,255,.018) 38px);
+  }
+  th {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 31px, rgba(255,255,255,.035) 32px),
+      linear-gradient(180deg, #20242c, #12151b);
+  }
+  tbody tr:nth-child(odd):not(.slate-divider) { background: rgba(255,255,255,.018); }
+  tbody tr:hover:not(.slate-divider) { background: rgba(0,229,223,.055); }
+  .poly-link { color: #00d8d2; }
+  .poly-link:hover { color: #72fff5; }
+  .chip.on { box-shadow: inset 3px 0 0 #00d8d2, 0 1px 3px rgba(0,0,0,.25); }
+
+  @media (max-width: 900px) {
+    .hud-topbar::before { display: none; }
+    .wrap::before { max-width: 95%; left: 3px; right: auto; }
+    .header::after { right: -115px; opacity: .38; }
+    .header { padding-right: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  }
+
 </style>
 </head>
 <body>
