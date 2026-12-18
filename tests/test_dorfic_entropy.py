@@ -20,8 +20,8 @@ class TestDorficEntropyLayer(unittest.TestCase):
 
     def test_existing_interaction_plane_remains_present(self):
         html = (ROOT / "templates" / "index.html").read_text()
-        for selector in ("#fetchBtn", "#resultsTable", "#selectionBar", "#llmTextArea",
-                         "#settingsBtn", "#leagueChips"):
+        for selector in ('id="fetchBtn"', 'id="resultsTable"', 'id="selectionBar"', 'id="llmTextArea"',
+                         'id="settingsBtn"', 'id="leagueChips"'):
             self.assertIn(selector, html)
 
 
