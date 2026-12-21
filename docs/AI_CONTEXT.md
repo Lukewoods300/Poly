@@ -47,3 +47,48 @@ The score components and weights are preference encodings for screening, not mea
 
 ## LLM export contract
 Exported prompts should distinguish source facts from analyst judgment, include the market timestamp/context where available, and explicitly require independent verification of current odds, lineups, injuries, and other external factors. Never fabricate missing fields or silently promote a screening score into a probability.
+
+## Implementation map (verified repository paths)
+
+Status labels: **VERIFIED** means the path exists in the inspected branch. Detailed function-level ownership and scoring semantics remain **SOURCE-TO-VERIFY** unless explicitly stated below.
+
+| Area | Entry points / files | Agent guidance |
+|---|---|---|
+| Backend and API | `app.py` | Primary backend module. Trace discovery, normalization, classification, gates, scoring, slate selection, caching, concurrency, and route handlers from actual definitions/call sites. |
+| Browser UI | `templates/index.html` | Inspect UI controls, API requests, rendering, prompt export, and client-side defaults together with backend response shapes. |
+| Runtime dependencies | `requirements.txt` | Treat this as the dependency declaration; do not add packages casually. |
+| Agent instructions/context | `AGENTS.md`, `docs/AI_CONTEXT.md` | Keep analytical boundaries and verified implementation claims aligned. |
+
+### Data and decision path
+
+Documented conceptual pipeline: Polymarket Gamma API discovery → normalization/classification → admission gates → screening score → slate selection → Flask API/UI → optional LLM prompt export.
+
+This is a **screening pipeline**, not a probability model. Keep these concepts separate:
+- **Source facts:** fields actually returned by Polymarket or another identified source, with timestamps and missingness preserved.
+- **Derived market metrics:** normalized outcome prices, spread, liquidity, time-to-start, and internal ranking features.
+- **Screening outputs:** admission/rejection and ranking/selection decisions.
+- **External analyst judgments:** fair probability, sportsbook consensus, injuries, lineups, weather, edge, and expected value. Poly must not fabricate or silently claim to have verified these.
+
+### Change-impact map
+
+| Change | Inspect together |
+|---|---|
+| Market discovery, API resilience, caching | `app.py`, dependency declarations, response handling and cache call sites |
+| Classification or market types | `app.py`, representative Gamma fixtures/responses if present, UI labels |
+| Price conversion, gates, score weights | `app.py`, all callers, tests/fixtures if present, exported prompt semantics |
+| Slate selection/deduplication | `app.py`, per-game/class/sport caps, UI selection behavior |
+| API or LLM export shape | `app.py`, `templates/index.html`, README API section and prompt templates |
+
+### Contract gaps to resolve from source
+
+The repository currently documents the pipeline at a conceptual level. Before modifying or documenting exact formulas, build a source-backed reference for:
+1. Market classes and their recognition predicates.
+2. Outcome-specific bid/ask conversion, including missing and one-sided books.
+3. Admission gates by class, configured thresholds, and rejection reasons.
+4. Each score component, normalization, weight, and class prior.
+5. Slate caps, deduplication keys, and tie-breaking.
+6. API response schemas and LLM export fields.
+7. Cache keys/TTLs, worker limits, retry behavior, and stale/error behavior.
+8. Timezone and live/start-time precedence.
+
+Do not infer formulas from labels or old documentation. Link each definition to the current source location and mark unimplemented or unverified behavior explicitly.
