@@ -16,6 +16,7 @@ APP_NAME="Polymarket Sports Finder"
   --name "$APP_NAME" \
   --icon "assets/AppIcon.icns" \
   --add-data "templates:templates" \
+  --add-data "static:static" \
   --osx-bundle-identifier "com.polymarket.sportsfinder" \
   desktop.py
 

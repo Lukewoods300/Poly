@@ -69,7 +69,8 @@ def _get_resource_path(relative_path: str) -> str:
     return os.path.join(base_path, relative_path)
 
 
-app = Flask(__name__, template_folder=_get_resource_path("templates"))
+app = Flask(__name__, template_folder=_get_resource_path("templates"),
+            static_folder=_get_resource_path("static"))
 
 GAMMA_BASE = "https://gamma-api.polymarket.com"
 DEBUG = os.environ.get("DEBUG") == "1"
