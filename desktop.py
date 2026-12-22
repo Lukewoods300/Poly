@@ -88,7 +88,7 @@ def main() -> None:
         width=1380,
         height=900,
         min_size=(960, 640),
-        background_color="#0b0d11",
+        background_color="#ff5a00",
         text_select=True,
     )
 

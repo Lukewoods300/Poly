@@ -3,1116 +3,202 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ff5a00" />
 <title>Polymarket Sports Odds Finder V3.2</title>
-<style>
-  :root {
-    /* DORFIC Hardware Fields */
-    --field-orange: #ff5200;
-    --field-orange-hi: #ff6e1a;
-    --field-orange-lo: #d94100;
-    --field-orange-deep: #9e2d00;
-    --field-white: #f4f2ec;
-    --field-white-hi: #ffffff;
-    --field-white-lo: #e2dfd5;
-    --field-stone: #d1cdc1;
-
-    /* Recessed OLED / Data Wells */
-    --well-dark: #11141a;
-    --well-dark-2: #171c25;
-    --well-border: #2a3242;
-    --well-row-border: #1d2330;
-
-    /* Ink */
-    --ink-on-orange: #ffffff;
-    --ink-on-light: #14171f;
-    --ink-muted-light: #525969;
-    --ink-on-dark: #f3f5f8;
-    --ink-muted-dark: #8e98ab;
-    --text: var(--ink-on-dark);
-    --muted: var(--ink-muted-dark);
-
-    /* Semantic Signals (Preserved) */
-    --good: #22c55e;
-    --live: #e11d48;
-    --live-bg: rgba(225, 29, 72, 0.11);
-    --under: #fbbf24;
-    --warn-on-light: #b45309;
-    --warn-on-dark: #fbbf24;
-    --accent: #ff5200;
-    --accent-hover: #ff6e1a;
-
-    /* Typography */
-    --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --text-xs: 10px;
-    --text-sm: 11px;
-    --text-base: 13px;
-    --text-md: 14px;
-    --text-lg: 22px;
-
-    /* Hardware Bevels */
-    --bevel-orange: 0 10px 26px rgba(110, 28, 0, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.40), inset 0 -3px 0 rgba(140, 36, 0, 0.45);
-    --bevel-white: 0 8px 22px rgba(20, 23, 31, 0.20), inset 0 2px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 0 rgba(176, 170, 156, 0.60);
-    --bevel-well: 0 12px 28px rgba(96, 24, 0, 0.34), 0 0 0 2px #14171f, 0 0 0 4px rgba(255, 255, 255, 0.72);
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-base);
-    background-color: var(--field-orange);
-    /* Offline CSS-only DORFIC field: subtle white HUD grid + halftone dot matrix + radial sheen */
-    background-image:
-      radial-gradient(circle at 14% 0%, rgba(255, 255, 255, 0.18), transparent 44%),
-      radial-gradient(circle at 86% 100%, rgba(120, 26, 0, 0.28), transparent 48%),
-      radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-      linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 16px 16px, 64px 64px, 64px 64px;
-    color: var(--ink-on-light);
-    padding: 0 24px 56px;
-    line-height: 1.45;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Top White Line-Art HUD Ruler Rail */
-  .hud-topbar {
-    max-width: 1360px;
-    margin: 0 auto 14px;
-    padding: 8px 4px 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1.5px solid rgba(255, 255, 255, 0.65);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.92);
-    text-transform: uppercase;
-    position: relative;
-  }
-  .hud-topbar::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -5px;
-    height: 4px;
-    background-image: repeating-linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.72) 0,
-      rgba(255, 255, 255, 0.72) 1px,
-      transparent 1px,
-      transparent 12px
-    );
-    pointer-events: none;
-  }
-  .hud-reticle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .hud-crosshair {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
-    border-radius: 50%;
-    position: relative;
-  }
-  .hud-crosshair::before,
-  .hud-crosshair::after {
-    content: "";
-    position: absolute;
-    background: rgba(255, 255, 255, 0.9);
-  }
-  .hud-crosshair::before { left: 50%; top: -3px; bottom: -3px; width: 1px; transform: translateX(-50%); }
-  .hud-crosshair::after { top: 50%; left: -3px; right: -3px; height: 1px; transform: translateY(-50%); }
-
-  .wrap { max-width: 1360px; margin: 0 auto; }
-
-  /* Decorative Hardware Details (Screws & Molded Vents) */
-  .hud-screw {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #c8c4b8 55%, #7f7b70 100%);
-    border: 1px solid rgba(20, 23, 31, 0.45);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 1px 0 rgba(255, 255, 255, 0.4);
-    pointer-events: none;
-  }
-  .hud-screw::after {
-    content: "";
-    position: absolute;
-    left: 1px;
-    right: 1px;
-    top: 50%;
-    height: 1.5px;
-    background: rgba(20, 23, 31, 0.65);
-    transform: translateY(-50%) rotate(-32deg);
-  }
-  .hud-screw.tl { top: 8px; left: 8px; }
-  .hud-screw.tr { top: 8px; right: 8px; }
-  .hud-screw.bl { bottom: 8px; left: 8px; }
-  .hud-screw.br { bottom: 8px; right: 8px; }
-
-  .hud-vents {
-    display: inline-flex;
-    gap: 4px;
-    align-items: center;
-    padding: 4px 8px;
-    background: rgba(0, 0, 0, 0.16);
-    border-radius: 6px;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-  .hud-vents span {
-    width: 4px;
-    height: 14px;
-    border-radius: 2px;
-    background: #14171f;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.25);
-  }
-
-  /* Header Shell: Molded Glossy Orange Chassis with White HUD Framing */
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 16px;
-    padding: 18px 24px 18px 26px;
-    background: linear-gradient(180deg, var(--field-orange-hi) 0%, var(--field-orange) 58%, var(--field-orange-lo) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.82);
-    border-radius: 14px;
-    box-shadow: var(--bevel-orange);
-    flex-wrap: wrap;
-    gap: 16px;
-    position: relative;
-    overflow: hidden;
-    color: var(--ink-on-orange);
-  }
-  /* Subtle white line-art corner brackets inside header */
-  .header::before {
-    content: "UNIT-01 // SCREENING ENGINE";
-    position: absolute;
-    top: 7px;
-    right: 24px;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: rgba(255, 255, 255, 0.78);
-  }
-  .title-area {
-    flex: 1 1 560px;
-    min-width: 0;
-  }
-  .title-area h1 {
-    font-size: var(--text-lg);
-    font-weight: 900;
-    margin: 0 0 5px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    letter-spacing: -0.025em;
-    text-transform: uppercase;
-    color: #ffffff;
-    text-shadow: 0 1px 0 rgba(120, 30, 0, 0.5);
-  }
-  .v2-badge {
-    background: var(--well-dark);
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 800;
-    padding: 2px 9px;
-    border-radius: 4px;
-    letter-spacing: 0.08em;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  }
-  .sub {
-    color: rgba(255, 255, 255, 0.92);
-    font-size: var(--text-base);
-    max-width: 860px;
-    font-weight: 500;
-  }
-  #bandDisplay {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    background: rgba(17, 20, 26, 0.24);
-    padding: 1px 6px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    font-variant-numeric: tabular-nums;
-  }
-  .header-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    padding-top: 8px;
-  }
-
-  /* Tactile Hardware Buttons */
-  button {
-    font-family: var(--font-display);
-    background: linear-gradient(180deg, var(--field-orange-hi) 0%, var(--field-orange) 55%, var(--field-orange-lo) 100%);
-    color: #ffffff;
-    border: 1.5px solid var(--field-orange-deep);
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-size: var(--text-base);
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 3px 8px rgba(130, 34, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -2px 0 rgba(120, 30, 0, 0.35);
-    transition: transform 0.1s ease, filter 0.12s ease, background 0.12s ease;
-  }
-  button:hover { filter: brightness(1.06); }
-  button:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.32); }
-  button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(20, 23, 31, 0.85); }
-  button:disabled {
-    background: var(--field-stone);
-    border-color: #b5b0a2;
-    color: #777c88;
-    box-shadow: none;
-    cursor: not-allowed;
-    filter: none;
-  }
-
-  button.secondary {
-    background: linear-gradient(180deg, var(--field-white-hi) 0%, var(--field-white) 100%);
-    border: 1.5px solid #bcb6a6;
-    color: var(--ink-on-light);
-    box-shadow: 0 2px 5px rgba(20, 23, 31, 0.14), inset 0 1px 0 #ffffff, inset 0 -2px 0 rgba(160, 154, 140, 0.45);
-  }
-  button.secondary:hover { background: linear-gradient(180deg, #ffffff 0%, #eae7de 100%); border-color: #8f897a; }
-  button.secondary:disabled { background: #dcd8cd; border-color: #c2bdb0; color: #8c919c; box-shadow: none; }
-  button.active,
-  button.secondary.active,
-  button.secondary.active:hover {
-    background: var(--well-dark);
-    border-color: var(--well-dark);
-    color: #ffffff;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.75);
-  }
-  button.small { padding: 5px 11px; font-size: var(--text-sm); border-radius: 6px; }
-
-  /* Control Deck: Molded Off-White Hardware Bay */
-  .control-card {
-    position: relative;
-    background: linear-gradient(180deg, var(--field-white-hi) 0%, var(--field-white) 100%);
-    border: 2px solid #ffffff;
-    border-top: 6px solid var(--well-dark);
-    border-radius: 14px;
-    padding: 16px 22px;
-    margin-bottom: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 13px;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: var(--bevel-white);
-    color: var(--ink-on-light);
-  }
-  .main-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-  .toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--text-base);
-    font-weight: 700;
-    color: var(--ink-on-light);
-    user-select: none;
-    cursor: pointer;
-    padding: 5px 10px;
-    background: var(--field-white-lo);
-    border: 1px solid #c5c0b2;
-    border-radius: 7px;
-  }
-  .toggle:hover { border-color: #8f897a; }
-  .toggle input { accent-color: var(--field-orange); width: 15px; height: 15px; cursor: pointer; }
-
-  select, input[type="text"], input[type="number"] {
-    font-family: var(--font-mono);
-    background: #ffffff;
-    color: var(--ink-on-light);
-    border: 1.5px solid #bcb6a6;
-    border-radius: 7px;
-    padding: 7px 10px;
-    font-size: var(--text-base);
-    font-weight: 600;
-    outline: none;
-    font-variant-numeric: tabular-nums;
-    box-shadow: inset 0 2px 4px rgba(20, 23, 31, 0.10);
-  }
-  select:focus-visible, input:focus-visible {
-    border-color: var(--field-orange);
-    box-shadow: 0 0 0 3px rgba(255, 82, 0, 0.25);
-  }
-
-  .segmented {
-    display: inline-flex;
-    background: var(--field-white-lo);
-    border: 1.5px solid #c2bdb0;
-    border-radius: 8px;
-    padding: 3px;
-    box-shadow: inset 0 2px 4px rgba(20, 23, 31, 0.10);
-  }
-  .seg-btn, .odds-btn {
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--ink-muted-light);
-    padding: 5px 12px;
-    font-size: var(--text-sm);
-    font-family: var(--font-mono);
-    border-radius: 5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    box-shadow: none;
-  }
-  .seg-btn:hover, .odds-btn:hover { background: rgba(20, 23, 31, 0.06); color: var(--ink-on-light); filter: none; }
-  .seg-btn.active, .odds-btn.active {
-    background: var(--well-dark);
-    border-color: var(--well-dark);
-    color: #ffffff;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  }
-
-  .sub-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    width: 100%;
-    padding-top: 12px;
-    border-top: 1.5px dashed #c8c3b5;
-  }
-  .search-box { flex: 1; min-width: 220px; position: relative; }
-  .search-box input { width: 100%; padding-left: 32px; font-family: var(--font-display); }
-  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--ink-muted-light); pointer-events: none; }
-
-  /* Chips: High-contrast keycaps on recessed stone track */
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    width: 100%;
-    padding: 6px 10px;
-    background: var(--field-white-lo);
-    border: 1px solid #cbc6b8;
-    border-radius: 9px;
-  }
-  #leagueChips:not(:has(button)) { display: none; }
-  .chip-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--ink-muted-light);
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    margin-right: 4px;
-  }
-  .chip {
-    background: #ffffff;
-    border: 1px solid #b9b3a3;
-    color: var(--ink-muted-light);
-    padding: 3px 10px;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    text-transform: none;
-    letter-spacing: 0;
-    border-radius: 5px;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(0, 0, 0, 0.08);
-  }
-  .chip:hover { color: var(--ink-on-light); border-color: #7c7769; background: #ffffff; filter: none; }
-  .chip.on {
-    background: var(--well-dark);
-    border-color: var(--well-dark);
-    color: #ffffff;
-    box-shadow: inset 3px 0 0 var(--field-orange), 0 1px 3px rgba(0, 0, 0, 0.25);
-  }
-  .chip .n { opacity: 0.78; margin-left: 5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .chip.on .n { color: #ff8a4c; opacity: 1; }
-
-  .preset-pill {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: #ffffff;
-    background: var(--well-dark);
-    border: 1.5px solid var(--field-orange);
-    border-radius: 6px;
-    padding: 4px 6px 4px 12px;
-  }
-  .preset-pill button { padding: 1px 8px; font-size: var(--text-sm); border-radius: 4px; }
-
-  /* Tunables Drawer: Service Bay */
-  .tunables-drawer {
-    display: none;
-    position: relative;
-    background: linear-gradient(180deg, var(--field-white-hi) 0%, var(--field-white) 100%);
-    border: 2px solid #ffffff;
-    border-left: 8px solid var(--well-dark);
-    border-radius: 14px;
-    padding: 18px 24px;
-    margin-bottom: 18px;
-    box-shadow: var(--bevel-white);
-    color: var(--ink-on-light);
-  }
-  .tunables-drawer.open { display: block; }
-  .drawer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .drawer-field label {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    color: var(--ink-on-light);
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .drawer-field input, .drawer-field select { width: 100%; }
-  .drawer-field .hint { font-size: var(--text-sm); color: var(--ink-muted-light); margin-top: 4px; line-height: 1.35; }
-  .drawer-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 14px;
-    border-top: 1.5px dashed #c8c3b5;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .presets-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .presets-label { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-muted-light); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin-right: 4px; }
-
-  /* OLED Status Readout & Cache Pill */
-  .status-area {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--ink-on-dark);
-    background: var(--well-dark);
-    border: 1px solid var(--well-border);
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-variant-numeric: tabular-nums;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
-  }
-  .cache-pill {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    padding: 4px 11px;
-    border-radius: 6px;
-    background: var(--well-dark);
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.8);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-variant-numeric: tabular-nums;
-  }
-  .cache-pill::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--good);
-  }
-
-  /* Diagnostics Terminal */
-  details.diag {
-    width: 100%;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--ink-muted-dark);
-    background: var(--well-dark);
-    border: 1.5px solid var(--well-border);
-    border-radius: 9px;
-    padding: 8px 12px;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
-  }
-  details.diag summary { cursor: pointer; font-weight: 700; color: var(--ink-on-dark); }
-  details.diag summary:focus-visible { outline: 2px solid var(--field-orange); outline-offset: 2px; }
-  details.diag table { box-shadow: none; border: none; background: transparent; font-size: var(--text-sm); width: auto; margin-top: 8px; border-radius: 0; }
-  details.diag th, details.diag td { padding: 3px 14px 3px 0; border: none; background: transparent; position: static; color: var(--ink-on-dark); }
-  .warn { color: var(--warn-on-light); }
-  details.diag .warn { color: var(--warn-on-dark); }
-
-  /* Selection Bar */
-  .selection-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 14px 0 10px;
-    padding: 8px 14px;
-    background: var(--field-white);
-    border: 1.5px solid #ffffff;
-    border-radius: 10px;
-    box-shadow: var(--bevel-white);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--ink-muted-light);
-    flex-wrap: wrap;
-    gap: 8px;
-    font-variant-numeric: tabular-nums;
-  }
-  .selection-bar #selectedCountLabel { color: var(--ink-on-light) !important; font-weight: 800; }
-  .selection-actions { display: flex; gap: 8px; align-items: center; }
-
-  /* Data Grid: Recessed Dark OLED Well inside Molded Bezel */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-base);
-    background: var(--well-dark);
-    color: var(--ink-on-dark);
-    border: 1px solid var(--well-border);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: var(--bevel-well);
-    font-variant-numeric: tabular-nums;
-  }
-  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--well-row-border); vertical-align: middle; }
-  th {
-    background: linear-gradient(180deg, #1b202b 0%, #131720 100%);
-    color: var(--ink-muted-dark);
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    user-select: none;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    border-bottom: 2px solid var(--well-border);
-  }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: rgba(255, 255, 255, 0.035); }
-  tr.live-row td { background: var(--live-bg); }
-  tr.slate-row td:first-child { box-shadow: inset 4px 0 0 var(--field-orange); }
-  tr.slate-divider td {
-    background: repeating-linear-gradient(-45deg, #1a1f2b, #1a1f2b 8px, #12161f 8px, #12161f 16px);
-    color: #cbd5e1;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    padding: 7px 14px;
-    border-top: 1px solid var(--field-orange);
-    border-bottom: 1px solid var(--well-border);
-  }
-  td.num { text-align: right; white-space: nowrap; font-family: var(--font-mono); }
-  th.num { text-align: right; }
-  .rank { color: var(--ink-muted-dark); font-family: var(--font-mono); font-weight: 700; text-align: center; }
-  .prob-pill { color: var(--good); font-weight: 800; white-space: nowrap; font-family: var(--font-mono); }
-  .odds-text { color: var(--ink-muted-dark); font-size: 12px; margin-left: 4px; white-space: nowrap; font-family: var(--font-mono); }
-  .sel-under { color: var(--under); font-weight: 700; }
-  .sel-over { color: var(--ink-on-dark); font-weight: 700; }
-  .qline { color: var(--ink-muted-dark); font-size: 12px; margin-top: 2px; }
-  .score-cell { font-weight: 800; font-family: var(--font-mono); color: #ffffff; }
-  .spr-bad { color: var(--under); font-weight: 700; }
-
-  /* Table Badges: High-contrast technical tags (no continuous animation over table) */
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    padding: 2px 7px;
-    border-radius: 3px;
-    margin-right: 6px;
-    vertical-align: middle;
-  }
-  .badge-live {
-    background: var(--live);
-    color: #ffffff;
-    border: 1px solid #fda4af;
-    box-shadow: 0 0 0 1px #0b0d11;
-  }
-  .badge-live::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #ffffff;
-  }
-  .badge-winner { background: var(--field-orange); color: #ffffff; border: 1px solid #ff9a66; }
-  .badge-spread { background: #0d9488; color: #ffffff; border: 1px solid #5eead4; }
-  .badge-total { background: #334155; color: #f8fafc; border: 1px solid #64748b; }
-  .badge-prop { background: #1e2534; color: #e2e8f0; border: 1px solid #475569; }
-  .period { color: #fb7185; font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 700; margin-left: 6px; }
-
-  .poly-link { color: var(--ink-muted-dark); text-decoration: none; font-size: 13px; font-weight: 700; display: inline-flex; border-radius: 5px; padding: 3px 7px; border: 1px solid transparent; }
-  .poly-link:hover { color: #ffffff; background: var(--field-orange); border-color: #ff9a66; }
-  .poly-link:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
-
-  .empty {
-    background: var(--field-white);
-    border: 2px solid #ffffff;
-    border-top: 6px solid var(--well-dark);
-    border-radius: 14px;
-    color: var(--ink-on-light);
-    font-family: var(--font-mono);
-    font-weight: 700;
-    padding: 44px 24px;
-    text-align: center;
-    margin-top: 12px;
-    box-shadow: var(--bevel-white);
-  }
-
-  /* LLM Export Panel: Molded Orange Hardware Module + Dark Terminal */
-  .llm-panel {
-    position: relative;
-    margin-top: 28px;
-    background: linear-gradient(180deg, var(--field-orange-hi) 0%, var(--field-orange) 55%, var(--field-orange-lo) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    border-radius: 14px;
-    padding: 18px 24px;
-    box-shadow: var(--bevel-orange);
-    color: #ffffff;
-  }
-  .llm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 12px; }
-  .llm-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: var(--text-md);
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .token-pill {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: #ffffff;
-    font-weight: 700;
-    background: var(--well-dark);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 5px;
-    padding: 3px 9px;
-    font-variant-numeric: tabular-nums;
-  }
-  textarea {
-    width: 100%;
-    height: 300px;
-    background: var(--well-dark);
-    color: #e2e8f0;
-    border: 1.5px solid #090b0f;
-    border-radius: 9px;
-    padding: 14px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 1.5;
-    resize: vertical;
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-  textarea:focus { background: #141922; border-color: #ffffff; outline: none; box-shadow: 0 0 0 3px rgba(20, 23, 31, 0.55); }
-  .copy-hint { color: rgba(255, 255, 255, 0.92); font-family: var(--font-mono); font-size: var(--text-sm); margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .llm-panel #copyBtn {
-    background: var(--well-dark);
-    border: 1.5px solid rgba(255, 255, 255, 0.82);
-    color: #ffffff;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  }
-  .llm-panel #copyBtn:hover { background: #1e2432; filter: none; }
-  #copyConfirm { background: var(--well-dark); padding: 2px 8px; border-radius: 4px; border: 1px solid var(--good); }
-
-  th.sortable { cursor: pointer; }
-  th.sortable:hover { color: #ffffff; }
-  th.sortable .sort-ind { margin-left: 4px; opacity: 0.5; font-size: 10px; }
-  th.sortable.sorted .sort-ind { opacity: 1; color: var(--field-orange-hi); }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      transition-duration: 0.001ms !important;
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-    }
-  }
-
-  /* DORFIC entropy pass: controlled abrasion, collage and geological linework.
-     Decorative layers are pointer-transparent and sit outside the interaction plane. */
-  body {
-    background-image:
-      radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.20), transparent 35%),
-      radial-gradient(ellipse at 92% 78%, rgba(107,25,0,.30), transparent 42%),
-      radial-gradient(rgba(255,255,255,.13) .75px, transparent .95px),
-      repeating-linear-gradient(0deg, transparent 0 47px, rgba(255,255,255,.055) 48px, transparent 49px),
-      repeating-linear-gradient(90deg, transparent 0 79px, rgba(35,18,8,.075) 80px, transparent 81px),
-      repeating-linear-gradient(23deg, transparent 0 137px, rgba(255,255,255,.045) 138px, transparent 139px),
-      var(--field-orange);
-    background-size: auto, auto, 11px 11px, auto, auto, auto, auto;
-    background-attachment: fixed;
-  }
-
-  /* Weathering film: print grain, hairline scratches and ink transfer. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    pointer-events: none;
-    opacity: .17;
-    mix-blend-mode: multiply;
-    background-image:
-      repeating-linear-gradient(117deg, transparent 0 31px, rgba(39,17,5,.34) 32px, transparent 33px 71px),
-      repeating-linear-gradient(7deg, transparent 0 83px, rgba(255,255,255,.24) 84px, transparent 85px 151px),
-      radial-gradient(ellipse at 18% 22%, rgba(45,17,0,.30) 0 1px, transparent 2px),
-      radial-gradient(ellipse at 78% 66%, rgba(255,255,255,.40) 0 1px, transparent 2px);
-    background-size: 311px 257px, 419px 337px, 13px 17px, 19px 23px;
-  }
-
-  .hud-topbar {
-    border-bottom-style: dashed;
-    border-bottom-width: 1px;
-  }
-  .hud-topbar::before {
-    content: "FIELD LOG  /  06-25  /  NOISE FLOOR: ELEVATED";
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    transform: translateX(-50%);
-    font-size: 8px;
-    letter-spacing: .2em;
-    opacity: .52;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
-  .wrap { position: relative; }
-  .wrap::before {
-    content: "POLY / ANALYTICAL INSTRUMENT     ·     PRICE IS NOT PROBABILITY     ·     SIGNAL / FRICTION / DEPTH     ·     FIELD COPY 07";
-    position: absolute;
-    top: -13px;
-    right: 5px;
-    max-width: 68%;
-    overflow: hidden;
-    color: rgba(255,255,255,.72);
-    font: 700 7px/1.2 var(--font-mono);
-    letter-spacing: .16em;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
-  .header {
-    border-radius: 3px 17px 5px 21px;
-    border-width: 1.5px 2px 2px 1px;
-    background-color: var(--field-orange);
-    background-image:
-      radial-gradient(ellipse at 78% 46%, rgba(255,255,255,.18), transparent 36%),
-      repeating-linear-gradient(173deg, transparent 0 28px, rgba(111,29,0,.10) 29px, transparent 30px 67px),
-      linear-gradient(108deg, var(--field-orange-hi), var(--field-orange) 58%, #e94a08);
-    box-shadow: 4px 8px 0 rgba(93,25,0,.23), 0 14px 28px rgba(90,25,0,.23), inset 0 1px 0 rgba(255,255,255,.52);
-  }
-  .header::after {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    width: clamp(230px, 31vw, 420px);
-    aspect-ratio: 1;
-    right: -34px;
-    top: 50%;
-    transform: translateY(-50%) rotate(-13deg);
-    opacity: .76;
-    pointer-events: none;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23fff4df' stroke-width='1.35' opacity='.8'%3E%3Cpath d='M28 265C54 151 142 52 260 42s215 78 229 194-76 221-192 235S58 413 28 265Z'/%3E%3Cpath d='M49 267C72 166 151 76 260 65s195 70 208 174-70 200-176 213S77 401 49 267Z'/%3E%3Cpath d='M73 264C94 181 164 99 259 89s174 62 186 151-62 176-159 190S96 386 73 264Z'/%3E%3Cpath d='M100 264c18-70 76-139 159-148s151 53 161 129-54 150-137 164-165-58-183-145Z'/%3E%3Cpath d='M133 264c17-58 62-107 126-116s119 43 129 101-44 122-107 136-133-45-148-121Z'/%3E%3Cpath d='M172 263c13-38 44-73 87-78s83 31 89 71-32 83-75 91-91-31-101-84Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%2300e5df' stroke-width='2.2' opacity='.95'%3E%3Cpath d='M319 54c-26 37-30 71-12 101s49 34 79 15'/%3E%3Cpath d='M432 328c-34 9-57 31-63 65s9 57 35 73'/%3E%3C/g%3E%3Cg fill='%23f3f0e6' opacity='.75'%3E%3Ccircle cx='260' cy='42' r='4'/%3E%3Ccircle cx='489' cy='265' r='3'/%3E%3Ccircle cx='260' cy='471' r='4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat,
-      radial-gradient(circle at 50% 50%, rgba(15,20,25,.16), transparent 67%);
-    filter: drop-shadow(2px 4px 0 rgba(96,24,0,.22));
-  }
-  .title-area, .header-actions { position: relative; z-index: 1; }
-  .title-area { flex-basis: 520px; }
-  .header .sub { max-width: 760px; text-shadow: 0 1px 1px rgba(90,20,0,.28); }
-
-  .control-card, .tunables-drawer, .selection-bar {
-    border-radius: 2px 13px 4px 9px;
-    box-shadow: 3px 5px 0 rgba(54,35,20,.13), 0 8px 20px rgba(20,23,31,.13);
-    border-color: rgba(255,255,255,.92);
-  }
-  .control-card {
-    border-left: 5px solid var(--well-dark);
-    border-top-width: 2px;
-    background-image:
-      linear-gradient(92deg, rgba(220,215,202,.32), transparent 28%),
-      repeating-linear-gradient(0deg, transparent 0 33px, rgba(20,23,31,.025) 34px, transparent 35px),
-      linear-gradient(180deg, #fffefa, var(--field-white));
-  }
-  .tunables-drawer {
-    border-radius: 4px 2px 13px 5px;
-    border-left-width: 5px;
-    background-image:
-      radial-gradient(ellipse at 100% 0%, rgba(0,229,223,.07), transparent 32%),
-      linear-gradient(180deg, #fffefa, var(--field-white));
-  }
-  .selection-bar {
-    border-left: 4px solid var(--field-orange);
-    border-radius: 2px 9px 3px 7px;
-  }
-
-  /* Collage fracture: a single off-axis registration mark, kept in the frame. */
-  .control-card::after {
-    content: "///  REGISTRATION SHIFT  +02.4";
-    position: absolute;
-    right: 13px;
-    bottom: -7px;
-    transform: rotate(-2deg);
-    padding: 1px 5px;
-    color: rgba(255,255,255,.88);
-    background: var(--well-dark);
-    font: 700 7px/1.4 var(--font-mono);
-    letter-spacing: .12em;
-    pointer-events: none;
-  }
-
-  table {
-    border-radius: 2px 9px 3px 7px;
-    border-color: #3b414b;
-    box-shadow: 5px 7px 0 rgba(66,20,0,.22), 0 13px 25px rgba(20,23,31,.25);
-    background-image: repeating-linear-gradient(0deg, transparent 0 37px, rgba(255,255,255,.018) 38px);
-  }
-  th {
-    background:
-      repeating-linear-gradient(90deg, transparent 0 31px, rgba(255,255,255,.035) 32px),
-      linear-gradient(180deg, #20242c, #12151b);
-  }
-  tbody tr:nth-child(odd):not(.slate-divider) { background: rgba(255,255,255,.018); }
-  tbody tr:hover:not(.slate-divider) { background: rgba(0,229,223,.055); }
-  .poly-link { color: #00d8d2; }
-  .poly-link:hover { color: #72fff5; }
-  .chip.on { box-shadow: inset 3px 0 0 #00d8d2, 0 1px 3px rgba(0,0,0,.25); }
-
-  @media (max-width: 900px) {
-    .hud-topbar::before { display: none; }
-    .wrap::before { max-width: 95%; left: 3px; right: auto; }
-    .header::after { right: -115px; opacity: .38; }
-    .header { padding-right: 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-  }
-
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-<div class="hud-topbar" aria-hidden="true">
-  <span class="hud-reticle"><span class="hud-crosshair"></span>DORFIC // POLY-SCREEN V3.2</span>
-  <span>CH-01 &middot; GAMMA-KEYSET &middot; TABULAR-MONO</span>
-</div>
-<div class="wrap">
+<div class="optical-backdrop" aria-hidden="true"></div>
 
-  <div class="header">
-    <span class="hud-screw tl" aria-hidden="true"></span>
-    <span class="hud-screw tr" aria-hidden="true"></span>
-    <span class="hud-screw bl" aria-hidden="true"></span>
-    <span class="hud-screw br" aria-hidden="true"></span>
-    <div class="title-area">
-      <h1>Polymarket Sports Odds Finder <span class="v2-badge">V3.2</span></h1>
-      <div class="sub">
-        One ranked view of the best-fit sporting markets: winners, lines, totals and allowlisted player props.
-        Score = tradability fit (price window, depth, spread, activity, class prior). It is not edge or fair value; the LLM judges each pick.
-        Outer price bounds <span id="bandDisplay"></span>.
-      </div>
-    </div>
-    <div class="header-actions">
-      <div class="hud-vents" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div id="cacheStatus" class="cache-pill" style="display:none;"></div>
-      <button class="secondary small" id="refreshBtn" onclick="fetchGames(true)" title="Bypass cache and pull fresh data from Polymarket">Force Refresh</button>
-      <button class="secondary" id="tunablesToggleBtn" onclick="toggleTunables()">Settings</button>
-    </div>
+<header class="control-strip">
+  <h1 class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>
+    <span aria-hidden="true">POLY</span><span class="sr-only">Polymarket Sports Odds Finder V3.2</span>
+    <small aria-hidden="true">SPORTS<br>ODDS FINDER<br>V3.2</small>
+  </h1>
+  <div class="strip-divider" aria-hidden="true"></div>
+  <div class="searchwrap">
+    <input type="text" id="searchInput" placeholder="FILTER TEAM / PLAYER / MATCHUP" aria-label="Filter by team, player or matchup" oninput="onSearchInput()" />
   </div>
-
-  <div id="tunablesDrawer" class="tunables-drawer">
-    <span class="hud-screw tr" aria-hidden="true"></span>
-    <span class="hud-screw br" aria-hidden="true"></span>
-    <div class="drawer-grid">
-      <div class="drawer-field">
-        <label>Outer price floor</label>
-        <input type="number" id="minPriceInput" step="0.01" min="0" max="0.99" value="{{ min_price }}" />
-        <div class="hint">Hard gate. Best-fit plateau inside it is 0.66 to 0.82 (set server-side).</div>
-      </div>
-      <div class="drawer-field">
-        <label>Outer price ceiling</label>
-        <input type="number" id="maxPriceInput" step="0.01" min="0.01" max="1" value="{{ max_price }}" />
-        <div class="hint">Hard gate on ask (mid when no book).</div>
-      </div>
-      <div class="drawer-field">
-        <label>Extra liquidity floor ($)</label>
-        <input type="number" id="minLiqInput" step="100" min="0" value="{{ extra_liq }}" />
-        <div class="hint">Applied as max(class floor, this). Class floors: winner 2,500 / line, total 2,000 / prop 1,500.</div>
-      </div>
-      <div class="drawer-field">
-        <label>Price gate basis</label>
-        <select id="priceBasisSelect" style="width:100%;">
-          <option value="ask">Ask (cost to buy)</option>
-          <option value="mid">Implied (shown %)</option>
-        </select>
-        <div class="hint">Ask: a 79.6% implied row with an 80.4c ask fails a 0.80 ceiling. Implied: gate on the shown %. The score always uses the ask.</div>
-      </div>
-      <div class="drawer-field">
-        <label>Slate size</label>
-        <input type="number" id="limitInput" step="1" min="1" max="40" value="{{ slate_size }}" />
-        <div class="hint">Rows preselected for the LLM prompt.</div>
-      </div>
-    </div>
-    <div class="drawer-actions">
-      <div class="presets-group">
-        <span class="presets-label">Presets:</span>
-        <button class="secondary small" onclick="applyPreset('default')">Default (0.55 to 0.92)</button>
-        <button class="secondary small" onclick="applyPreset('wide')">Wide (0.50 to 0.95)</button>
-        <button class="secondary small" onclick="applyPreset('hrr')">MLB H+R+RBI</button>
-        <button class="secondary small" onclick="applyPreset('nba')" title="Player stat props: points, rebounds, assists, threes, points+rebounds+assists. Pair with the league chips.">NBA stats</button>
-        <button class="secondary small" onclick="applyPreset('nfl')" title="Player stat props: passing, rushing, receiving yards, receptions, passing TDs, anytime TD, completions, attempts.">NFL stats</button>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="secondary small" onclick="resetToDefaults()">Reset</button>
-        <button class="small" onclick="saveUserPreferences()">Save as My Defaults</button>
-      </div>
-    </div>
+  <div class="strip-telemetry">
+    <span class="telemetry-label">DATA CACHE</span>
+    <span id="cacheStatus" style="display:none;"></span>
   </div>
+  <button class="key dark" id="refreshBtn" onclick="fetchGames(true)" title="Bypass cache and pull fresh data from Polymarket">Force Refresh</button>
+  <button class="key dark" id="tunablesToggleBtn" onclick="toggleTunables()">Settings</button>
+</header>
 
-  <div class="control-card">
-    <span class="hud-screw tl" aria-hidden="true"></span>
-    <span class="hud-screw tr" aria-hidden="true"></span>
-    <span class="hud-screw bl" aria-hidden="true"></span>
-    <span class="hud-screw br" aria-hidden="true"></span>
-    <div class="main-controls">
-      <button id="fetchBtn" onclick="fetchGames(false)">Fetch Games</button>
-
+<div class="instrument-body">
+  <aside class="instrument-rail">
+    <div class="rail-mark">SCREEN<span>01</span></div>
+    <div class="rail-fetch">
+      <button class="key dark" id="fetchBtn" onclick="fetchGames(false)">Fetch Games</button>
+      <label class="toggle" title="Include events already in progress (prices move fast; cached up to 90s)">
+        <input type="checkbox" id="liveToggle" />
+        Include Live
+      </label>
+    </div>
+    <div>
+      <div class="rail-rule" aria-hidden="true"></div>
+      <div class="rail-caption">Window</div>
       <div class="segmented" id="windowSeg" title="Start-time window. Today ends at 04:00 local.">
         <button class="seg-btn active" data-win="today" onclick="setWindow('today')">Rest of today</button>
         <button class="seg-btn" data-win="3h" onclick="setWindow('3h')">Next 3h</button>
         <button class="seg-btn" data-win="6h" onclick="setWindow('6h')">Next 6h</button>
         <button class="seg-btn" data-win="24h" onclick="setWindow('24h')">Next 24h</button>
       </div>
+      <div class="rail-rule" aria-hidden="true"></div>
+    </div>
+    <div class="chip-row" id="classChips"></div>
+    <div class="chip-row" id="leagueChips"></div>
+    <div class="rail-bottom" aria-hidden="true"><div class="rail-art"></div><div class="rail-vent"></div></div>
+  </aside>
 
-      <label class="toggle" title="Include events already in progress (prices move fast; cached up to 90s)">
-        <input type="checkbox" id="liveToggle" />
-        Include Live
-      </label>
+  <main class="main-stage">
+    <div class="art-banner" id="artBanner" aria-hidden="true"></div>
+
+    <div id="tunablesDrawer" class="tunables-drawer">
+      <div class="drawer-grid">
+        <div class="drawer-field">
+          <label for="minPriceInput">Outer price floor</label>
+          <input type="number" id="minPriceInput" step="0.01" min="0" max="0.99" value="{{ min_price }}" />
+          <div class="hint">Hard gate. Best-fit plateau inside it is 0.66 to 0.82 (set server-side).</div>
+        </div>
+        <div class="drawer-field">
+          <label for="maxPriceInput">Outer price ceiling</label>
+          <input type="number" id="maxPriceInput" step="0.01" min="0.01" max="1" value="{{ max_price }}" />
+          <div class="hint">Hard gate on ask (mid when no book).</div>
+        </div>
+        <div class="drawer-field">
+          <label for="minLiqInput">Extra liquidity floor ($)</label>
+          <input type="number" id="minLiqInput" step="100" min="0" value="{{ extra_liq }}" />
+          <div class="hint">Applied as max(class floor, this). Class floors: winner 2,500 / line, total 2,000 / prop 1,500.</div>
+        </div>
+        <div class="drawer-field">
+          <label for="priceBasisSelect">Price gate basis</label>
+          <select id="priceBasisSelect">
+            <option value="ask">Ask (cost to buy)</option>
+            <option value="mid">Implied (shown %)</option>
+          </select>
+          <div class="hint">Ask: a 79.6% implied row with an 80.4c ask fails a 0.80 ceiling. Implied: gate on the shown %. The score always uses the ask.</div>
+        </div>
+        <div class="drawer-field">
+          <label for="limitInput">Slate size</label>
+          <input type="number" id="limitInput" step="1" min="1" max="40" value="{{ slate_size }}" />
+          <div class="hint">Rows preselected for the LLM prompt.</div>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <div class="presets-group">
+          <span class="presets-label">Presets:</span>
+          <button class="key small" onclick="applyPreset('default')">Default (0.55 to 0.92)</button>
+          <button class="key small" onclick="applyPreset('wide')">Wide (0.50 to 0.95)</button>
+          <button class="key small" onclick="applyPreset('hrr')">MLB H+R+RBI</button>
+          <button class="key small" onclick="applyPreset('nba')" title="Player stat props: points, rebounds, assists, threes, points+rebounds+assists. Pair with the league chips.">NBA stats</button>
+          <button class="key small" onclick="applyPreset('nfl')" title="Player stat props: passing, rushing, receiving yards, receptions, passing TDs, anytime TD, completions, attempts.">NFL stats</button>
+        </div>
+        <div class="presets-group">
+          <button class="key small" onclick="resetToDefaults()">Reset</button>
+          <button class="key small flare" onclick="saveUserPreferences()">Save as My Defaults</button>
+        </div>
+      </div>
     </div>
 
-    <div class="status-area"><span id="statusText">Ready to fetch</span></div>
+    <div class="status-plate" role="status" aria-live="polite">
+      <span class="status-radar" aria-hidden="true"></span>
+      <span class="status-head" aria-hidden="true"><span class="head-idle">STATUS</span><span class="head-busy">SCANNING</span></span>
+      <span id="statusText">Ready to fetch</span>
+    </div>
 
     <div class="preset-pill" id="typePill">
       <span id="typePillText"></span>
-      <button class="secondary small" onclick="clearTypes()" title="Clear the market-type filter">x</button>
+      <button class="key small" onclick="clearTypes()" title="Clear the market-type filter">x</button>
     </div>
 
-    <div class="chip-row" id="classChips"></div>
-    <div class="chip-row" id="leagueChips"></div>
-    <div class="chip-row" id="leagueHidden" style="display:none;"></div>
+    <div class="chip-row hidden-report" id="leagueHidden" style="display:none;"></div>
 
     <details class="diag" id="diagnostics" style="display:none;">
       <summary id="diagSummary">Diagnostics</summary>
       <div id="diagBody"></div>
     </details>
 
-    <div class="sub-controls">
-      <div class="search-box">
-        <span class="search-icon">&#128269;</span>
-        <input type="text" id="searchInput" placeholder="Filter by team, player, or matchup..." oninput="onSearchInput()" />
+    <div class="stage-rule" aria-hidden="true"><span></span><small>SCORE = TRADABILITY FIT, NOT EDGE</small><i></i></div>
+
+    <section class="content-well">
+      <div class="selection-bar" id="selectionBar" style="display:none;">
+        <div>
+          <span id="rowCountLabel">0 markets</span>
+          <span style="margin:0 6px;">&middot;</span>
+          <span id="selectedCountLabel">0 selected for LLM</span>
+        </div>
+        <div class="selection-actions">
+          <div class="segmented">
+            <button class="odds-btn active" id="btnProb" onclick="setOddsFormat('prob')">Prob %</button>
+            <button class="odds-btn" id="btnAmerican" onclick="setOddsFormat('american')">American</button>
+            <button class="odds-btn" id="btnDecimal" onclick="setOddsFormat('decimal')">Decimal</button>
+          </div>
+          <button class="key small" onclick="selectSlate()">Select Slate (Algo)</button>
+          <button class="key small" onclick="selectAll(true)">Select All</button>
+          <button class="key small" onclick="selectAll(false)">Deselect All</button>
+        </div>
       </div>
-      <div class="segmented">
-        <button class="odds-btn active" id="btnProb" onclick="setOddsFormat('prob')">Prob %</button>
-        <button class="odds-btn" id="btnAmerican" onclick="setOddsFormat('american')">American</button>
-        <button class="odds-btn" id="btnDecimal" onclick="setOddsFormat('decimal')">Decimal</button>
+
+      <table id="resultsTable" style="display:none">
+        <thead>
+          <tr>
+            <th style="width:34px; text-align:center;">
+              <input type="checkbox" id="masterCheckbox" onchange="toggleMasterCheckbox(this.checked)" title="Select/Deselect All" />
+            </th>
+            <th class="sortable" data-sort="rank" onclick="sortBy('rank')" title="Back to ranked order">#<span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="start" onclick="sortBy('start')">Start (Local)<span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="sport" onclick="sortBy('sport')">Sport<span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="matchup" onclick="sortBy('matchup')">Market<span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="selection" onclick="sortBy('selection')">Selection<span class="sort-ind"></span></th>
+            <th class="sortable num" data-sort="prob" onclick="sortBy('prob')">Implied<span class="sort-ind"></span></th>
+            <th class="sortable num" data-sort="ask" onclick="sortBy('ask')" title="Cost to buy this side. The price gate and score use this (Settings: price gate basis).">Ask<span class="sort-ind"></span></th>
+            <th class="sortable num" data-sort="spread" onclick="sortBy('spread')">Spread<span class="sort-ind"></span></th>
+            <th class="sortable num" data-sort="liquidity" onclick="sortBy('liquidity')">Liquidity<span class="sort-ind"></span></th>
+            <th class="sortable num" data-sort="score" onclick="sortBy('score')" title="Tradability fit, 0 to 100. Not edge.">Score<span class="sort-ind"></span></th>
+            <th style="text-align:center;">Link</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+
+      <div id="emptyMsg" class="empty" style="display:none">
+        No markets passed the gates for this window. Open Diagnostics to see what was rejected and why.
+      </div>
+      <div class="standby" aria-hidden="true"><span class="standby-idle">Bay empty / Fetch Games to load the slate</span><span class="standby-busy">Loading the slate</span></div>
+    </section>
+
+    <div class="llm-panel" id="llmPanel" style="display:none">
+      <div class="llm-header">
+        <div class="llm-title">
+          <span>LLM Prompt Block</span>
+          <span class="token-pill" id="tokenPill">0 rows &middot; ~0 tokens</span>
+        </div>
+        <div class="llm-actions">
+          <select id="promptTemplateSelect" onchange="onTemplateChange()" aria-label="Prompt template">
+            <option value="ev">Value check per pick</option>
+            <option value="intel">Lineups, injuries and weather</option>
+            <option value="table">Clean markdown table only</option>
+            <option value="custom">Custom saved template</option>
+          </select>
+          <button class="key dark" id="copyBtn" onclick="copyToClipboard()">Copy Prompt</button>
+        </div>
+      </div>
+      <textarea id="llmTextArea" spellcheck="false" aria-label="LLM prompt"></textarea>
+      <div class="copy-hint">
+        <span>Checked rows are reflected in this prompt in real time, in ranked order.</span>
+        <span id="copyConfirm" style="display:none;">Copied to clipboard</span>
       </div>
     </div>
-  </div>
-
-  <div class="selection-bar" id="selectionBar" style="display:none;">
-    <div>
-      <span id="rowCountLabel">0 markets</span>
-      <span style="margin:0 6px;">&middot;</span>
-      <span id="selectedCountLabel" style="color:var(--text);font-weight:600;">0 selected for LLM</span>
-    </div>
-    <div class="selection-actions">
-      <button class="secondary small" onclick="selectSlate()">Select Slate (Algo)</button>
-      <button class="secondary small" onclick="selectAll(true)">Select All</button>
-      <button class="secondary small" onclick="selectAll(false)">Deselect All</button>
-    </div>
-  </div>
-
-  <table id="resultsTable" style="display:none">
-    <thead>
-      <tr>
-        <th style="width:34px; text-align:center;">
-          <input type="checkbox" id="masterCheckbox" onchange="toggleMasterCheckbox(this.checked)" title="Select/Deselect All" />
-        </th>
-        <th class="sortable" data-sort="rank" onclick="sortBy('rank')" title="Back to ranked order" style="width:44px;">#<span class="sort-ind"></span></th>
-        <th class="sortable" data-sort="start" onclick="sortBy('start')">Start (Local)<span class="sort-ind"></span></th>
-        <th class="sortable" data-sort="sport" onclick="sortBy('sport')">Sport<span class="sort-ind"></span></th>
-        <th class="sortable" data-sort="matchup" onclick="sortBy('matchup')">Market<span class="sort-ind"></span></th>
-        <th class="sortable" data-sort="selection" onclick="sortBy('selection')">Selection<span class="sort-ind"></span></th>
-        <th class="sortable num" data-sort="prob" onclick="sortBy('prob')">Implied<span class="sort-ind"></span></th>
-        <th class="sortable num" data-sort="ask" onclick="sortBy('ask')" title="Cost to buy this side. The price gate and score use this (Settings: price gate basis).">Ask<span class="sort-ind"></span></th>
-        <th class="sortable num" data-sort="spread" onclick="sortBy('spread')">Spread<span class="sort-ind"></span></th>
-        <th class="sortable num" data-sort="liquidity" onclick="sortBy('liquidity')">Liquidity<span class="sort-ind"></span></th>
-        <th class="sortable num" data-sort="score" onclick="sortBy('score')" title="Tradability fit, 0 to 100. Not edge.">Score<span class="sort-ind"></span></th>
-        <th style="width:44px; text-align:center;">Link</th>
-      </tr>
-    </thead>
-    <tbody id="resultsBody"></tbody>
-  </table>
-
-  <div id="emptyMsg" class="empty" style="display:none">
-    No markets passed the gates for this window. Open Diagnostics to see what was rejected and why.
-  </div>
-
-  <div class="llm-panel" id="llmPanel" style="display:none">
-    <span class="hud-screw tl" aria-hidden="true"></span>
-    <span class="hud-screw tr" aria-hidden="true"></span>
-    <span class="hud-screw bl" aria-hidden="true"></span>
-    <span class="hud-screw br" aria-hidden="true"></span>
-    <div class="llm-header">
-      <div class="llm-title">
-        <span>LLM Prompt Block</span>
-        <span class="token-pill" id="tokenPill">0 rows &middot; ~0 tokens</span>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <select id="promptTemplateSelect" onchange="onTemplateChange()">
-          <option value="ev">Value check per pick</option>
-          <option value="intel">Lineups, injuries and weather</option>
-          <option value="table">Clean markdown table only</option>
-          <option value="custom">Custom saved template</option>
-        </select>
-        <button id="copyBtn" onclick="copyToClipboard()">Copy Prompt</button>
-      </div>
-    </div>
-    <textarea id="llmTextArea" spellcheck="false"></textarea>
-    <div class="copy-hint">
-      <span>Checked rows are reflected in this prompt in real time, in ranked order.</span>
-      <span id="copyConfirm" style="color:var(--good);font-weight:600;display:none;">Copied to clipboard</span>
-    </div>
-  </div>
-
+  </main>
 </div>
 
+<footer class="statusbar" aria-hidden="true"><span class="sb-haz"></span><span>POLY / V3.2</span><span>GAMMA KEYSET</span><span class="sb-plate">GRID 160PX / PLATE DRF-07</span><i class="sb-ticks"></i></footer>
+
+<script src="{{ url_for('static', filename='art.js') }}"></script>
 <script>
 // ---------------------------------------------------------------------------
 // State
@@ -1149,21 +235,21 @@ function init() {
   loadSavedPreferences();
   renderClassChips({});
   renderLeagueChips();
-  updateBandDisplay();
   syncWindowButtons();
   syncTypePill();
+  if (window.Art) {
+    Art.boot();
+    document.querySelector(".main-stage").insertAdjacentHTML("beforeend", Art.margins("poly"));
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Controls
 // ---------------------------------------------------------------------------
-function updateBandDisplay() {
-  el("bandDisplay").textContent = `${el("minPriceInput").value} to ${el("maxPriceInput").value}`;
-}
-
 function toggleTunables() {
   const drawer = el("tunablesDrawer");
   drawer.classList.toggle("open");
+  if (drawer.classList.contains("open")) window.scrollTo({ top: 0 });
   el("tunablesToggleBtn").classList.toggle("active", drawer.classList.contains("open"));
 }
 
@@ -1208,7 +294,6 @@ function applyPreset(type) {
     activeTypes = "baseball_player_hits_runs_rbis";
   }
   syncTypePill();
-  updateBandDisplay();
 }
 
 function saveUserPreferences() {
@@ -1363,7 +448,7 @@ async function fetchGames(force = false) {
   btn.disabled = true;
   refreshBtn.disabled = true;
   status.textContent = force ? "Refreshing live data..." : "Fetching from Polymarket (first scan can take a while)...";
-  updateBandDisplay();
+  document.body.classList.add("is-loading");
 
   const params = new URLSearchParams();
   params.set("window", windowMode);
@@ -1387,7 +472,7 @@ async function fetchGames(force = false) {
     lastDiag = data;
     leaguePool = data.league_pool || {};
     leagueHidden = data.league_hidden || {};
-    cachePill.style.display = "inline-flex";
+    cachePill.style.display = "inline";
     cachePill.textContent = data.cached ? `Cached ${data.cache_age_seconds}s ago` : "Freshly fetched";
 
     selectedGameIds.clear();
@@ -1409,7 +494,11 @@ async function fetchGames(force = false) {
   } catch (err) {
     status.textContent = "Error: " + err.message;
   } finally {
-    if (seq === fetchSeq) { btn.disabled = false; refreshBtn.disabled = false; }
+    if (seq === fetchSeq) {
+      btn.disabled = false;
+      refreshBtn.disabled = false;
+      document.body.classList.remove("is-loading");
+    }
   }
 }
 
@@ -1575,7 +664,7 @@ function renderTable() {
         dividerDone = true;
         const div = document.createElement("tr");
         div.className = "slate-divider";
-        div.innerHTML = '<td colspan="12">Not in slate: held back by the 2-per-game, per-class or per-sport cap, or by slate size (still ranked by score)</td>';
+        div.innerHTML = '<td colspan="12"><span class="divider-label">Not in slate: held back by the 2-per-game, per-class or per-sport cap, or by slate size (still ranked by score)</span></td>';
         body.appendChild(div);
       }
     }
@@ -1593,14 +682,14 @@ function renderTable() {
     tr.innerHTML = `
       <td style="text-align:center;"><input type="checkbox" ${isSelected ? "checked" : ""} onchange="toggleRowSelection('${escapeHtml(g.id)}', this.checked)" /></td>
       <td class="rank">${g.rank}</td>
-      <td style="white-space:nowrap;">${escapeHtml(formatLocalTime(g.start_iso))}</td>
+      <td class="start-cell">${escapeHtml(formatLocalTime(g.start_iso))}</td>
       <td><strong>${escapeHtml(g.sport || "")}</strong></td>
       <td>${liveBadge}${getTierBadge(g)}<span>${escapeHtml(g.matchup || g.question || "")}</span>${period}${qline}</td>
       <td class="${selClass}">${escapeHtml(g.selection || "")}</td>
       <td class="num">${formatOddsDisplay(g)}</td>
-      <td class="num" style="color:var(--muted);">${cents(g.ask)}</td>
+      <td class="num muted-num">${cents(g.ask)}</td>
       <td class="num ${sprClass}">${cents(g.spread)}</td>
-      <td class="num" style="color:var(--muted);">${escapeHtml(liqVal)}</td>
+      <td class="num muted-num">${escapeHtml(liqVal)}</td>
       <td class="num score-cell" title="${escapeHtml(partsTitle(g))}">${(Number(g.score) * 100).toFixed(1)}</td>
       <td style="text-align:center;"><a href="${escapeHtml(polyUrl)}" target="_blank" rel="noopener noreferrer" class="poly-link" title="Open on Polymarket">&#8599;</a></td>
     `;
@@ -1739,7 +828,6 @@ function copyToClipboard() {
   navigator.clipboard.writeText(ta.value).then(done).catch(() => { document.execCommand("copy"); done(); });
 }
 
-["minPriceInput", "maxPriceInput"].forEach(id => el(id).addEventListener("input", updateBandDisplay));
 init();
 </script>
 </body>
